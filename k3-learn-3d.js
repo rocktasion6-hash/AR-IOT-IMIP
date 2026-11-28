@@ -1,4 +1,3 @@
-
 "use strict";
 
 // ============================================
@@ -15,9 +14,7 @@ window.IMIP_K3_ITEMS = [
       "Melindungi kepala terhadap risiko " +
       "benturan dan benda jatuh sesuai " +
       "jenis helm dan bahaya kerja.",
-    check:
-      "Periksa retak, suspensi, dan ukuran " +
-      "sebelum dipakai."
+    check: "Periksa retak, suspensi, dan ukuran " + "sebelum dipakai.",
   },
 
   {
@@ -28,9 +25,7 @@ window.IMIP_K3_ITEMS = [
       "saat bekerja di ketinggian dan harus " +
       "digunakan dengan sistem pendukung " +
       "yang sesuai.",
-    check:
-      "Periksa webbing, jahitan, pengait, " +
-      "dan titik sambung."
+    check: "Periksa webbing, jahitan, pengait, " + "dan titik sambung.",
   },
 
   {
@@ -40,9 +35,7 @@ window.IMIP_K3_ITEMS = [
       "Membantu melindungi mata dari partikel " +
       "terbang. Pilih jenis pelindung yang " +
       "sesuai dengan bahaya pekerjaan.",
-    check:
-      "Periksa lensa, bingkai, dan " +
-      "kecocokan saat dipakai."
+    check: "Periksa lensa, bingkai, dan " + "kecocokan saat dipakai.",
   },
 
   {
@@ -54,8 +47,7 @@ window.IMIP_K3_ITEMS = [
       "tertentu, bergantung pada jenis dan " +
       "filter yang dipakai.",
     check:
-      "Pastikan filter sesuai bahaya, " +
-      "kondisi baik, dan seal wajah rapat."
+      "Pastikan filter sesuai bahaya, " + "kondisi baik, dan seal wajah rapat.",
   },
 
   {
@@ -65,9 +57,7 @@ window.IMIP_K3_ITEMS = [
       "Membantu melindungi tangan dari bahaya " +
       "tertentu. Pilih material sesuai risiko " +
       "dan tugas pekerjaan.",
-    check:
-      "Periksa robekan, ukuran, dan " +
-      "kecocokan material."
+    check: "Periksa robekan, ukuran, dan " + "kecocokan material.",
   },
 
   {
@@ -77,9 +67,7 @@ window.IMIP_K3_ITEMS = [
       "Alas kaki keselamatan membantu " +
       "mengurangi risiko cedera kaki sesuai " +
       "fitur perlindungan yang dimilikinya.",
-    check:
-      "Periksa pelindung jari, sol, " +
-      "dan kondisi sepatu."
+    check: "Periksa pelindung jari, sol, " + "dan kondisi sepatu.",
   },
 
   {
@@ -89,9 +77,7 @@ window.IMIP_K3_ITEMS = [
       "Warna mencolok dan material reflektif " +
       "membantu pekerja lebih mudah terlihat " +
       "dalam kondisi yang sesuai.",
-    check:
-      "Periksa pita reflektif, ukuran, " +
-      "dan bagian pengikat."
+    check: "Periksa pita reflektif, ukuran, " + "dan bagian pengikat.",
   },
 
   {
@@ -101,23 +87,17 @@ window.IMIP_K3_ITEMS = [
       "Ear muff yang tepat membantu " +
       "mengurangi paparan kebisingan ketika " +
       "dipilih dan dikenakan dengan benar.",
-    check:
-      "Periksa bantalan telinga, headband, " +
-      "dan kerapatan pas."
-  }
+    check: "Periksa bantalan telinga, headband, " + "dan kerapatan pas.",
+  },
 ];
-
 
 // ============================================
 // KOMPONEN MODEL APD
 // ============================================
 
 (function () {
-
   if (!window.AFRAME) {
-    console.error(
-      "IMIP K3: A-Frame belum dimuat."
-    );
+    console.error("IMIP K3: A-Frame belum dimuat.");
     return;
   }
 
@@ -140,54 +120,35 @@ window.IMIP_K3_ITEMS = [
     gloves: "leather-work-gloves.glb",
     boots: "steel-toe-work-boots.glb",
     vest: "hi-vis-vest-on-form (1).glb",
-    earmuffs: "safety-ear-defenders.glb"
+    earmuffs: "safety-ear-defenders.glb",
   };
-
 
   // ==========================================
   // MEMBUAT ALAMAT FILE YANG AMAN
   // ==========================================
 
   function modelUrl(filename) {
-
-    const encoded = encodeURIComponent(
-      filename
-    ).replace(
+    const encoded = encodeURIComponent(filename).replace(
       /[()]/g,
-      (character) =>
-        "%" +
-        character.charCodeAt(0)
-          .toString(16)
-          .toUpperCase()
+      (character) => "%" + character.charCodeAt(0).toString(16).toUpperCase(),
     );
 
     return MODEL_FOLDER + encoded;
   }
-
 
   // ==========================================
   // MENGHITUNG UKURAN LOKAL MODEL 3D
   // ==========================================
 
   function getLocalBounds(root) {
+    root.updateWorldMatrix(true, true);
 
-    root.updateWorldMatrix(
-      true,
-      true
-    );
+    const inverseRoot = root.matrixWorld.clone().invert();
 
-    const inverseRoot =
-      root.matrixWorld.clone().invert();
-
-    const bounds =
-      new THREE.Box3().makeEmpty();
+    const bounds = new THREE.Box3().makeEmpty();
 
     root.traverse((node) => {
-
-      if (
-        !node.isMesh ||
-        !node.geometry
-      ) {
+      if (!node.isMesh || !node.geometry) {
         return;
       }
 
@@ -199,18 +160,14 @@ window.IMIP_K3_ITEMS = [
         return;
       }
 
-      const localBox =
-        node.geometry.boundingBox.clone();
+      const localBox = node.geometry.boundingBox.clone();
 
-      const relativeMatrix =
-        new THREE.Matrix4().multiplyMatrices(
-          inverseRoot,
-          node.matrixWorld
-        );
-
-      localBox.applyMatrix4(
-        relativeMatrix
+      const relativeMatrix = new THREE.Matrix4().multiplyMatrices(
+        inverseRoot,
+        node.matrixWorld,
       );
+
+      localBox.applyMatrix4(relativeMatrix);
 
       bounds.union(localBox);
     });
@@ -218,376 +175,239 @@ window.IMIP_K3_ITEMS = [
     return bounds;
   }
 
-
   // ==========================================
   // REGISTER KOMPONEN A-FRAME
   // ==========================================
 
-  AFRAME.registerComponent(
-    "k3-apd-model",
-    {
-
-      schema: {
-        type: {
-          type: "string",
-          default: "helmet"
-        }
+  AFRAME.registerComponent("k3-apd-model", {
+    schema: {
+      type: {
+        type: "string",
+        default: "helmet",
       },
+    },
 
+    // ======================================
+    // 1. INISIALISASI
+    // ======================================
 
-      // ======================================
-      // 1. INISIALISASI
-      // ======================================
+    init() {
+      this.modelEntity = null;
 
-      init() {
+      // Kelompok objek khusus untuk rotasi
+      this.pivotEl = document.createElement("a-entity");
 
-        this.modelEntity = null;
+      this.el.appendChild(this.pivotEl);
 
-        // Kelompok objek khusus untuk rotasi
-        this.pivotEl =
-          document.createElement("a-entity");
+      // Tulisan status tidak ikut berputar
+      this.statusEl = document.createElement("a-text");
 
-        this.el.appendChild(
-          this.pivotEl
-        );
+      this.statusEl.setAttribute("align", "center");
 
-        // Tulisan status tidak ikut berputar
-        this.statusEl =
-          document.createElement("a-text");
+      this.statusEl.setAttribute("baseline", "center");
 
-        this.statusEl.setAttribute(
-          "align",
-          "center"
-        );
+      this.statusEl.setAttribute("width", "0.55");
 
-        this.statusEl.setAttribute(
-          "baseline",
-          "center"
-        );
+      this.statusEl.setAttribute("wrap-count", "21");
 
-        this.statusEl.setAttribute(
-          "width",
-          "0.55"
-        );
+      this.statusEl.setAttribute("position", "0 0 0.16");
 
-        this.statusEl.setAttribute(
-          "wrap-count",
-          "21"
-        );
+      this.statusEl.setAttribute("color", "#285C37");
 
-        this.statusEl.setAttribute(
-          "position",
-          "0 0 0.16"
-        );
+      this.el.appendChild(this.statusEl);
+    },
 
-        this.statusEl.setAttribute(
-          "color",
-          "#285C37"
-        );
+    // ======================================
+    // 2. MENAMPILKAN STATUS MODEL
+    // ======================================
 
-        this.el.appendChild(
-          this.statusEl
-        );
-      },
+    showStatus(message, error = false) {
+      if (!this.statusEl) return;
 
+      this.statusEl.setAttribute("value", message);
 
-      // ======================================
-      // 2. MENAMPILKAN STATUS MODEL
-      // ======================================
+      this.statusEl.setAttribute("visible", Boolean(message));
 
-      showStatus(message, error = false) {
+      this.statusEl.setAttribute("color", error ? "#B45316" : "#285C37");
+    },
 
-        if (!this.statusEl) return;
+    // ======================================
+    // 3. MEMUAT MODEL SESUAI JENIS APD
+    // ======================================
 
-        this.statusEl.setAttribute(
-          "value",
-          message
-        );
-
-        this.statusEl.setAttribute(
-          "visible",
-          Boolean(message)
-        );
-
-        this.statusEl.setAttribute(
-          "color",
-          error ? "#B45316" : "#285C37"
-        );
-      },
-
-
-      // ======================================
-      // 3. MEMUAT MODEL SESUAI JENIS APD
-      // ======================================
-
-      update() {
-
-        if (
-          !this.pivotEl ||
-          !this.statusEl
-        ) {
-          return;
-        }
-
-        const filename =
-          MODEL_FILES[this.data.type];
-
-        if (!filename) {
-
-          this.showStatus(
-            "JENIS APD TIDAK DIKENAL",
-            true
-          );
-
-          return;
-        }
-
-        // Hapus model sebelumnya
-        if (this.modelEntity) {
-
-          this.modelEntity.remove();
-
-          this.modelEntity = null;
-        }
-
-        // Reset animasi
-        this.pivotEl.object3D.rotation.set(
-          0, 0, 0
-        );
-
-        this.pivotEl.object3D.position.set(
-          0, 0, 0
-        );
-
-        this.showStatus(
-          "MEMUAT MODEL 3D..."
-        );
-
-        const entity =
-          document.createElement("a-entity");
-
-        const path =
-          modelUrl(filename);
-
-        this.modelEntity = entity;
-
-
-        // ====================================
-        // MODEL BERHASIL DIMUAT
-        // ====================================
-
-        entity.addEventListener(
-          "model-loaded",
-          () => {
-
-            if (
-              this.modelEntity !== entity
-            ) {
-              return;
-            }
-
-            const model =
-              entity.getObject3D("mesh");
-
-            if (!model) {
-
-              this.showStatus(
-                "MODEL TIDAK TERBACA",
-                true
-              );
-
-              return;
-            }
-
-            const root =
-              entity.object3D;
-
-            root.position.set(0, 0, 0);
-            root.rotation.set(0, 0, 0);
-            root.scale.setScalar(1);
-
-            // Hitung ukuran model
-            const bounds =
-              getLocalBounds(root);
-
-            if (bounds.isEmpty()) {
-
-              this.showStatus(
-                "UKURAN MODEL TIDAK TERBACA",
-                true
-              );
-
-              return;
-            }
-
-            const dimensions =
-              bounds.getSize(
-                new THREE.Vector3()
-              );
-
-            const center =
-              bounds.getCenter(
-                new THREE.Vector3()
-              );
-
-            const longest = Math.max(
-              dimensions.x,
-              dimensions.y,
-              dimensions.z
-            );
-
-            if (
-              !Number.isFinite(longest) ||
-              longest <= 0
-            ) {
-
-              this.showStatus(
-                "UKURAN MODEL TIDAK VALID",
-                true
-              );
-
-              return;
-            }
-
-            // =================================
-            // PUSATKAN DAN SESUAIKAN UKURAN
-            // =================================
-
-            const factor =
-              MAX_SIZE / longest;
-
-            root.scale.setScalar(
-              factor
-            );
-
-            root.position.set(
-              -center.x * factor,
-              -center.y * factor,
-              -center.z * factor
-            );
-
-            // Material dan tekstur asli
-            // dari file GLB dipertahankan.
-
-            this.showStatus("");
-
-            console.log(
-              "IMIP K3: model berhasil dimuat:",
-              filename
-            );
-          }
-        );
-
-
-        // ====================================
-        // MODEL GAGAL DIMUAT
-        // ====================================
-
-        entity.addEventListener(
-          "model-error",
-          (error) => {
-
-            if (
-              this.modelEntity !== entity
-            ) {
-              return;
-            }
-
-            this.showStatus(
-              "GAGAL MEMUAT MODEL",
-              true
-            );
-
-            console.error(
-              "Gagal memuat:",
-              path,
-              error.detail
-            );
-          }
-        );
-
-
-        // Tambahkan objek ke papan AR
-        this.pivotEl.appendChild(
-          entity
-        );
-
-        // Muat file GLB
-        entity.setAttribute(
-          "gltf-model",
-          `url(${path})`
-        );
-      },
-
-
-      // ======================================
-      // 4. ANIMASI ROTASI 3D OTOMATIS
-      // ======================================
-
-      tick(time, delta) {
-
-        const panel =
-          document.getElementById(
-            "k3Learn3d"
-          );
-
-        if (
-          !panel ||
-          !panel.object3D.visible ||
-          !this.modelEntity ||
-          !this.pivotEl
-        ) {
-          return;
-        }
-
-        const model =
-          this.modelEntity.getObject3D(
-            "mesh"
-          );
-
-        if (!model) {
-          return;
-        }
-
-        const pivot =
-          this.pivotEl.object3D;
-
-        // Rotasi 360 derajat secara halus
-        pivot.rotation.y +=
-          Math.min(delta || 16, 50) *
-          0.00042;
-
-        // Objek sedikit melayang
-        pivot.position.y =
-          0.008 *
-          Math.sin(time * 0.0016);
-      },
-
-
-      // ======================================
-      // 5. MEMBERSIHKAN OBJEK
-      // ======================================
-
-      remove() {
-
-        if (this.modelEntity) {
-          this.modelEntity.remove();
-        }
-
-        if (this.statusEl) {
-          this.statusEl.remove();
-        }
-
-        if (this.pivotEl) {
-          this.pivotEl.remove();
-        }
-
-        this.modelEntity = null;
-        this.statusEl = null;
-        this.pivotEl = null;
+    update() {
+      if (!this.pivotEl || !this.statusEl) {
+        return;
       }
 
-    }
-  );
+      const filename = MODEL_FILES[this.data.type];
 
+      if (!filename) {
+        this.showStatus("JENIS APD TIDAK DIKENAL", true);
+
+        return;
+      }
+
+      // Hapus model sebelumnya
+      if (this.modelEntity) {
+        this.modelEntity.remove();
+
+        this.modelEntity = null;
+      }
+
+      // Reset animasi
+      this.pivotEl.object3D.rotation.set(0, 0, 0);
+
+      this.pivotEl.object3D.position.set(0, 0, 0);
+
+      this.showStatus("MEMUAT MODEL 3D...");
+
+      const entity = document.createElement("a-entity");
+
+      const path = modelUrl(filename);
+
+      this.modelEntity = entity;
+
+      // ====================================
+      // MODEL BERHASIL DIMUAT
+      // ====================================
+
+      entity.addEventListener("model-loaded", () => {
+        if (this.modelEntity !== entity) {
+          return;
+        }
+
+        const model = entity.getObject3D("mesh");
+
+        if (!model) {
+          this.showStatus("MODEL TIDAK TERBACA", true);
+
+          return;
+        }
+
+        const root = entity.object3D;
+
+        root.position.set(0, 0, 0);
+        root.rotation.set(0, 0, 0);
+        root.scale.setScalar(1);
+
+        // Hitung ukuran model
+        const bounds = getLocalBounds(root);
+
+        if (bounds.isEmpty()) {
+          this.showStatus("UKURAN MODEL TIDAK TERBACA", true);
+
+          return;
+        }
+
+        const dimensions = bounds.getSize(new THREE.Vector3());
+
+        const center = bounds.getCenter(new THREE.Vector3());
+
+        const longest = Math.max(dimensions.x, dimensions.y, dimensions.z);
+
+        if (!Number.isFinite(longest) || longest <= 0) {
+          this.showStatus("UKURAN MODEL TIDAK VALID", true);
+
+          return;
+        }
+
+        // =================================
+        // PUSATKAN DAN SESUAIKAN UKURAN
+        // =================================
+
+        const modelSize = this.data.type === "helmet" ? 0.36 : MAX_SIZE;
+
+        const factor = modelSize / longest;
+
+        root.scale.setScalar(factor);
+
+        root.position.set(
+          -center.x * factor,
+          -center.y * factor,
+          -center.z * factor,
+        );
+
+        // Material dan tekstur asli
+        // dari file GLB dipertahankan.
+
+        this.showStatus("");
+
+        console.log("IMIP K3: model berhasil dimuat:", filename);
+      });
+
+      // ====================================
+      // MODEL GAGAL DIMUAT
+      // ====================================
+
+      entity.addEventListener("model-error", (error) => {
+        if (this.modelEntity !== entity) {
+          return;
+        }
+
+        this.showStatus("GAGAL MEMUAT MODEL", true);
+
+        console.error("Gagal memuat:", path, error.detail);
+      });
+
+      // Tambahkan objek ke papan AR
+      this.pivotEl.appendChild(entity);
+
+      // Muat file GLB
+      entity.setAttribute("gltf-model", `url(${path})`);
+    },
+
+    // ======================================
+    // 4. ANIMASI ROTASI 3D OTOMATIS
+    // ======================================
+
+    tick(time, delta) {
+      const panel = document.getElementById("k3Learn3d");
+
+      if (
+        !panel ||
+        !panel.object3D.visible ||
+        !this.modelEntity ||
+        !this.pivotEl
+      ) {
+        return;
+      }
+
+      const model = this.modelEntity.getObject3D("mesh");
+
+      if (!model) {
+        return;
+      }
+
+      const pivot = this.pivotEl.object3D;
+
+      // Rotasi 360 derajat secara halus
+      pivot.rotation.y += Math.min(delta || 16, 50) * 0.00042;
+
+      // Objek sedikit melayang
+      pivot.position.y = 0.008 * Math.sin(time * 0.0016);
+    },
+
+    // ======================================
+    // 5. MEMBERSIHKAN OBJEK
+    // ======================================
+
+    remove() {
+      if (this.modelEntity) {
+        this.modelEntity.remove();
+      }
+
+      if (this.statusEl) {
+        this.statusEl.remove();
+      }
+
+      if (this.pivotEl) {
+        this.pivotEl.remove();
+      }
+
+      this.modelEntity = null;
+      this.statusEl = null;
+      this.pivotEl = null;
+    },
+  });
 })();
