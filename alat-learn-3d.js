@@ -1,78 +1,118 @@
 
 "use strict";
 
-// =====================================================
-// IMIP QUIZ V24 - BELAJAR ALAT INDUSTRI
-// Tema dan tombol disamakan dengan BELAJAR K3
-// Model 3D ilustrasi menggunakan Three.js
-// =====================================================
+// ==============================================
+// IMIP QUIZ V25 - BELAJAR ALAT INDUSTRI IMIP
+// Navigasi seperti Belajar K3
+// MENU / SEBELUMNYA / LANJUT di layar HP
+// ==============================================
 
 (function () {
 
-  // ================================================
+  // ==========================================
   // 1. DATA ALAT INDUSTRI
-  // ================================================
+  // ==========================================
 
   const ITEMS = [
     {
       type: "excavator",
       name: "EXCAVATOR",
-      use: "Menggali, memindahkan, dan memuat material dengan boom, arm, serta bucket.",
-      safety: "Kenali radius ayun, titik buta, dan larangan mendekati alat yang bergerak."
+      use:
+        "Menggali, memindahkan, dan memuat " +
+        "material dengan boom, arm, serta bucket.",
+      safety:
+        "Kenali radius ayun, titik buta, dan " +
+        "larangan mendekati alat yang bergerak."
     },
     {
       type: "conveyor",
       name: "CONVEYOR",
-      use: "Mengangkut material secara berkelanjutan melalui sabuk atau sistem pemindah.",
-      safety: "Jauhi titik jepit dan bagian bergerak; jangan membersihkan saat mesin berjalan."
+      use:
+        "Mengangkut material secara berkelanjutan " +
+        "melalui sabuk atau sistem pemindah.",
+      safety:
+        "Jauhi titik jepit dan bagian bergerak; " +
+        "jangan membersihkan saat mesin berjalan."
     },
     {
       type: "loader",
       name: "WHEEL LOADER",
-      use: "Mengambil material menggunakan bucket lalu memuatnya ke truk atau area tujuan.",
-      safety: "Perhatikan jalur kendaraan, titik buta, serta posisi bucket."
+      use:
+        "Mengambil material menggunakan bucket " +
+        "lalu memuatnya ke truk atau area tujuan.",
+      safety:
+        "Perhatikan jalur kendaraan, titik buta, " +
+        "serta posisi bucket."
     },
     {
       type: "crane",
       name: "CRANE",
-      use: "Mengangkat dan memindahkan beban dengan sistem pengangkat dan pengait.",
-      safety: "Jangan berada di bawah beban tergantung; area angkat harus dikendalikan."
+      use:
+        "Mengangkat dan memindahkan beban " +
+        "dengan sistem pengangkat dan pengait.",
+      safety:
+        "Jangan berada di bawah beban tergantung; " +
+        "area angkat harus dikendalikan."
     },
     {
       type: "furnace",
       name: "TUNGKU / FURNACE",
-      use: "Unit proses bersuhu tinggi untuk pemanasan atau peleburan material industri.",
-      safety: "Waspadai panas ekstrem, percikan, gas, dan pembatasan akses area."
+      use:
+        "Unit proses bersuhu tinggi untuk pemanasan " +
+        "atau peleburan material industri.",
+      safety:
+        "Waspadai panas ekstrem, percikan, gas, " +
+        "dan pembatasan akses area."
     },
     {
       type: "boomtruck",
       name: "BOOM TRUCK",
-      use: "Kendaraan dengan lengan pengangkat untuk menangani material atau peralatan.",
-      safety: "Periksa zona kerja, penopang kendaraan, dan risiko kontak jaringan listrik."
+      use:
+        "Kendaraan dengan lengan pengangkat " +
+        "untuk menangani material atau peralatan.",
+      safety:
+        "Periksa zona kerja, penopang kendaraan, " +
+        "dan risiko kontak jaringan listrik."
     },
     {
       type: "skimmertapper",
       name: "SKIMMER & TAPPER",
-      use: "Peralatan yang berkaitan dengan penanganan terak dan proses tapping pada tungku.",
-      safety: "Zona logam cair sangat berbahaya; hanya petugas berwenang yang boleh mengoperasikan."
+      use:
+        "Peralatan yang berkaitan dengan penanganan " +
+        "terak dan proses tapping pada tungku.",
+      safety:
+        "Zona logam cair sangat berbahaya; hanya " +
+        "petugas berwenang yang boleh mengoperasikan."
     },
     {
       type: "dumptruck",
       name: "DUMP TRUCK",
-      use: "Mengangkut material curah dan menurunkannya menggunakan bak jungkit.",
-      safety: "Perhatikan jarak aman, area mundur, dan kondisi permukaan saat dumping."
+      use:
+        "Mengangkut material curah dan menurunkannya " +
+        "menggunakan bak jungkit.",
+      safety:
+        "Perhatikan jarak aman, area mundur, " +
+        "dan kondisi permukaan saat dumping."
     },
     {
       type: "forklift",
       name: "FORKLIFT",
-      use: "Mengangkat dan memindahkan barang menggunakan garpu dan mast.",
-      safety: "Jaga kestabilan muatan, kapasitas angkat, dan jalur pejalan kaki."
+      use:
+        "Mengangkat dan memindahkan barang " +
+        "menggunakan garpu dan mast.",
+      safety:
+        "Jaga kestabilan muatan, kapasitas angkat, " +
+        "dan jalur pejalan kaki."
     },
     {
       type: "bulldozer",
       name: "BULLDOZER",
-      use: "Mendorong, meratakan, dan membentuk permukaan material menggunakan blade.",
-      safety: "Waspadai titik buta, lereng, dan orang yang berada di lintasan alat."
+      use:
+        "Mendorong, meratakan, dan membentuk " +
+        "permukaan material menggunakan blade.",
+      safety:
+        "Waspadai titik buta, lereng, dan orang " +
+        "yang berada di lintasan alat."
     }
   ];
 
@@ -80,10 +120,14 @@
 
   const $ = id => document.getElementById(id);
 
-  const THREE = window.AFRAME && AFRAME.THREE;
+  if (!window.AFRAME) {
+    console.error("A-Frame belum dimuat.");
+    return;
+  }
+
+  const THREE = AFRAME.THREE;
 
   const C = {
-    green: 0x058901,
     yellow: 0xf5bd24,
     orange: 0xfd9802,
     dark: 0x23352b,
@@ -97,17 +141,15 @@
   let active = false;
 
 
-  // ================================================
-  // 2. MEMBUAT MATERIAL 3D
-  // ================================================
+  // ==========================================
+  // 2. MATERIAL DAN BENTUK 3D
+  // ==========================================
 
-  function material(color, glow = false) {
+  function material(color) {
     return new THREE.MeshStandardMaterial({
-      color,
-      metalness: glow ? 0.15 : 0.28,
-      roughness: glow ? 0.45 : 0.65,
-      emissive: glow ? color : 0x000000,
-      emissiveIntensity: glow ? 0.4 : 0
+      color: color,
+      metalness: 0.28,
+      roughness: 0.65
     });
   }
 
@@ -119,8 +161,8 @@
 
     m.position.set(x, y, z);
     m.rotation.z = rz;
-    g.add(m);
 
+    g.add(m);
     return m;
   }
 
@@ -132,8 +174,8 @@
 
     m.position.set(x, y, z);
     m.rotation.x = rx;
-    g.add(m);
 
+    g.add(m);
     return m;
   }
 
@@ -175,16 +217,16 @@
     );
 
     cylinder(
-      g, 0.050, 0.067,
+      g, 0.05, 0.067,
       x, y, z + 0.005,
       C.steel,
       Math.PI / 2
     );
   }
 
-  function truck(g, bedColor = C.yellow) {
+  function truck(g, color = C.yellow) {
     box(g, .85, .13, .35, 0, -.17, 0, C.dark);
-    box(g, .25, .30, .32, -.31, .04, 0, bedColor);
+    box(g, .25, .30, .32, -.31, .04, 0, color);
     box(g, .18, .12, .025, -.32, .11, .175, C.gray);
 
     [-.29, .29].forEach(x => {
@@ -193,15 +235,14 @@
   }
 
 
-  // ================================================
-  // 3. MEMBUAT MODEL ALAT INDUSTRI
-  // ================================================
+  // ==========================================
+  // 3. MEMBUAT MODEL 3D ALAT INDUSTRI
+  // ==========================================
 
   function buildShape(type) {
 
     const g = new THREE.Group();
 
-    // EXCAVATOR
     if (type === "excavator") {
 
       box(g, .62, .14, .41, -.08, -.22, 0, C.rubber);
@@ -219,10 +260,7 @@
 
       box(g, .21, .13, .32, .68, .01, 0, C.steel, -.35);
 
-    }
-
-    // CONVEYOR
-    else if (type === "conveyor") {
+    } else if (type === "conveyor") {
 
       [-.38, .30].forEach(x => {
         box(g, .045, .36, .04, x, -.13, 0, C.steel);
@@ -244,10 +282,7 @@
         );
       });
 
-    }
-
-    // WHEEL LOADER
-    else if (type === "loader") {
+    } else if (type === "loader") {
 
       box(g, .64, .26, .36, -.09, -.07, 0, C.yellow);
       box(g, .24, .33, .32, -.18, .18, 0, C.yellow);
@@ -261,14 +296,11 @@
 
       box(g, .29, .16, .40, .60, .01, 0, C.steel, -.15);
 
-    }
-
-    // CRANE
-    else if (type === "crane") {
+    } else if (type === "crane") {
 
       truck(g, C.orange);
 
-      box(g, .23, .12, .28, .03, .00, 0, C.yellow);
+      box(g, .23, .12, .28, .03, 0, 0, C.yellow);
 
       beam(g, [.08, .05, 0], [.37, .67, 0], .063, C.yellow);
       beam(g, [.37, .67, 0], [.51, .83, 0], .034, C.steel);
@@ -276,10 +308,7 @@
 
       box(g, .08, .07, .075, .51, .14, 0, C.steel);
 
-    }
-
-    // TUNGKU
-    else if (type === "furnace") {
+    } else if (type === "furnace") {
 
       cylinder(g, .30, .72, 0, 0, 0, C.steel);
       cylinder(g, .316, .065, 0, -.28, 0, C.dark);
@@ -291,10 +320,7 @@
 
       box(g, .20, .09, .07, 0, -.10, .345, 0xff6f00);
 
-    }
-
-    // BOOM TRUCK
-    else if (type === "boomtruck") {
+    } else if (type === "boomtruck") {
 
       truck(g, C.yellow);
 
@@ -306,10 +332,7 @@
 
       box(g, .07, .06, .06, .61, .23, 0, C.dark);
 
-    }
-
-    // SKIMMER & TAPPER
-    else if (type === "skimmertapper") {
+    } else if (type === "skimmertapper") {
 
       cylinder(g, .25, .43, -.15, -.09, 0, C.steel);
       cylinder(g, .265, .055, -.15, .15, 0, C.dark);
@@ -318,25 +341,18 @@
       box(g, .24, .09, .29, .40, -.16, 0, C.dark);
 
       beam(g, [.35, -.10, .03], [.02, .21, .03], .036, C.yellow);
-
       box(g, .16, .04, .21, -.03, .23, .03, C.gray);
 
       beam(g, [.41, -.07, -.10], [.01, -.04, -.10], .020, C.steel);
 
-    }
-
-    // DUMP TRUCK
-    else if (type === "dumptruck") {
+    } else if (type === "dumptruck") {
 
       truck(g, C.orange);
 
       box(g, .49, .25, .38, .17, .11, 0, C.yellow, .19);
       box(g, .45, .04, .40, .20, -.015, 0, C.dark, .19);
 
-    }
-
-    // FORKLIFT
-    else if (type === "forklift") {
+    } else if (type === "forklift") {
 
       box(g, .58, .16, .37, -.12, -.17, 0, C.yellow);
       box(g, .26, .28, .32, -.25, .05, 0, C.yellow);
@@ -350,6 +366,7 @@
       });
 
       box(g, .07, .63, .35, .34, .16, 0, C.steel);
+
       box(g, .32, .035, .08, .50, -.13, .10, C.steel);
       box(g, .32, .035, .08, .50, -.13, -.10, C.steel);
 
@@ -358,10 +375,7 @@
 
       box(g, .36, .04, .32, -.07, .46, -.14, C.dark);
 
-    }
-
-    // BULLDOZER
-    else if (type === "bulldozer") {
+    } else if (type === "bulldozer") {
 
       box(g, .62, .22, .36, -.08, -.06, 0, C.yellow);
 
@@ -372,47 +386,34 @@
       box(g, .23, .30, .30, -.21, .19, 0, C.yellow);
       box(g, .17, .15, .02, -.20, .23, .17, C.gray);
       box(g, .095, .32, .60, .47, -.12, 0, C.steel, -.16);
-
     }
 
-    // Sesuaikan ukuran agar semua model
-    // berada di area papan sebelah kiri.
+    // Samakan ukuran model
     g.updateMatrixWorld(true);
 
     const bounds = new THREE.Box3().setFromObject(g);
 
     if (!bounds.isEmpty()) {
+      const size = bounds.getSize(new THREE.Vector3());
+      const center = bounds.getCenter(new THREE.Vector3());
 
-      const size = bounds.getSize(
-        new THREE.Vector3()
-      );
-
-      const center = bounds.getCenter(
-        new THREE.Vector3()
-      );
-
-      const factor = .51 / Math.max(
-        size.x,
-        size.y,
-        size.z
+      const factor = 0.51 / Math.max(
+        size.x, size.y, size.z
       );
 
       g.scale.setScalar(factor);
-
-      g.position.copy(
-        center.multiplyScalar(-factor)
-      );
+      g.position.copy(center.multiplyScalar(-factor));
     }
 
     return g;
   }
 
 
-  // ================================================
-  // 4. KOMPONEN MODEL BERPUTAR
-  // ================================================
+  // ==========================================
+  // 4. KOMPONEN A-FRAME MODEL BERPUTAR
+  // ==========================================
 
-  if (window.AFRAME && !AFRAME.components["imip-alat-model"]) {
+  if (!AFRAME.components["imip-alat-model"]) {
 
     AFRAME.registerComponent("imip-alat-model", {
 
@@ -437,14 +438,8 @@
           this.pivot.remove(child);
 
           child.traverse(obj => {
-
-            if (obj.geometry) {
-              obj.geometry.dispose();
-            }
-
-            if (obj.material) {
-              obj.material.dispose();
-            }
+            if (obj.geometry) obj.geometry.dispose();
+            if (obj.material) obj.material.dispose();
           });
         }
 
@@ -471,28 +466,33 @@
           this.el.object3D.remove(this.pivot);
         }
       }
-
     });
   }
 
 
-  // ================================================
+  // ==========================================
   // 5. MEMBUAT PAPAN BELAJAR ALAT INDUSTRI
-  // ================================================
+  // ==========================================
 
   function buildBoard() {
 
     const target = $("imipTarget");
 
-    if (!target || $("imipAlatBoard")) {
-      return;
-    }
+    if (!target || $("imipAlatBoard")) return;
 
     const board = document.createElement("a-entity");
 
     board.id = "imipAlatBoard";
-    board.setAttribute("position", "0 0 0.14");
-    board.setAttribute("visible", false);
+
+    board.setAttribute(
+      "position",
+      "0 0 0.14"
+    );
+
+    board.setAttribute(
+      "visible",
+      "false"
+    );
 
     board.innerHTML = `
 
@@ -506,7 +506,7 @@
           loop: true;
           easing: easeInOutSine">
 
-        <!-- PAPAN HIJAU SEPERTI BELAJAR K3 -->
+        <!-- PAPAN HIJAU -->
         <a-box
           position="0 -0.012 -0.032"
           width="1.52"
@@ -531,7 +531,6 @@
           height="1.33"
           color="#FFFFFF">
         </a-plane>
-
 
         <!-- HEADER -->
         <a-box
@@ -559,8 +558,7 @@
           color="#058901">
         </a-text>
 
-
-        <!-- MODEL 3D DI SEBELAH KIRI -->
+        <!-- AREA MODEL -->
         <a-box
           position="-0.35 0 0.050"
           width="0.65"
@@ -590,8 +588,7 @@
           color="#43774B">
         </a-text>
 
-
-        <!-- PENJELASAN DI KANAN -->
+        <!-- AREA PENJELASAN -->
         <a-plane
           position="0.37 0.005 0.054"
           width="0.66"
@@ -642,136 +639,13 @@
           color="#A85C00">
         </a-text>
 
-
-        <!-- ==================================
-             TOMBOL MENU
-        =================================== -->
-
-        <a-entity
-          position="-0.465 -0.540 0">
-
-          <a-box
-            position="0 0 0.106"
-            width="0.455"
-            height="0.210"
-            depth="0.040"
-            color="#86D101"
-            material="roughness: 0.35">
-          </a-box>
-
-          <a-text
-            value="MENU"
-            position="0 0 0.145"
-            align="center"
-            baseline="center"
-            width="0.55"
-            color="#164B20">
-          </a-text>
-
-          <a-plane
-            id="alatMenuHit"
-            position="0 0 0.185"
-            width="0.455"
-            height="0.216"
-            material="
-              shader: flat;
-              color: #FFFFFF;
-              transparent: true;
-              opacity: 0.001;
-              depthWrite: false;
-              side: double">
-          </a-plane>
-
-        </a-entity>
-
-
-        <!-- ==================================
-             TOMBOL SEBELUMNYA
-        =================================== -->
-
-        <a-entity
-          id="alatPrevGroup"
-          position="0 -0.540 0"
-          visible="false">
-
-          <a-box
-            position="0 0 0.106"
-            width="0.455"
-            height="0.210"
-            depth="0.040"
-            color="#E8F6DF"
-            material="roughness: 0.35">
-          </a-box>
-
-          <a-text
-            value="SEBELUMNYA"
-            position="0 0 0.145"
-            align="center"
-            baseline="center"
-            width="0.60"
-            wrap-count="16"
-            color="#166127">
-          </a-text>
-
-          <a-plane
-            id="alatPrevHit"
-            position="0 0 0.185"
-            width="0.455"
-            height="0.216"
-            material="
-              shader: flat;
-              color: #FFFFFF;
-              transparent: true;
-              opacity: 0.001;
-              depthWrite: false;
-              side: double">
-          </a-plane>
-
-        </a-entity>
-
-
-        <!-- ==================================
-             TOMBOL LANJUT / SELESAI
-        =================================== -->
-
-        <a-entity
-          position="0.465 -0.540 0">
-
-          <a-box
-            position="0 0 0.106"
-            width="0.455"
-            height="0.210"
-            depth="0.040"
-            color="#FD9802"
-            material="roughness: 0.35">
-          </a-box>
-
-          <a-text
-            id="alatNextLabel"
-            value="LANJUT"
-            position="0 0 0.145"
-            align="center"
-            baseline="center"
-            width="0.57"
-            wrap-count="15"
-            color="#FFFFFF">
-          </a-text>
-
-          <a-plane
-            id="alatNextHit"
-            position="0 0 0.185"
-            width="0.455"
-            height="0.216"
-            material="
-              shader: flat;
-              color: #FFFFFF;
-              transparent: true;
-              opacity: 0.001;
-              depthWrite: false;
-              side: double">
-          </a-plane>
-
-        </a-entity>
+        <a-text
+          value="GUNAKAN TOMBOL NAVIGASI DI BAWAH LAYAR"
+          position="0 -0.570 0.090"
+          align="center"
+          width="1.14"
+          color="#43774B">
+        </a-text>
 
       </a-entity>
     `;
@@ -780,271 +654,209 @@
   }
 
 
-  // ================================================
-  // 6. SENTUH TOMBOL LANGSUNG DI PAPAN AR
-  // ================================================
+  // ==========================================
+  // 6. MEMBUAT NAVIGASI TETAP DI LAYAR
+  // ==========================================
 
-  function installARTouch() {
+  function buildNav() {
 
-    const scene = $("arScene");
+    if (!$("alatNavStyleV25")) {
 
-    if (!scene || !THREE) {
-      return;
+      const style = document.createElement("style");
+
+      style.id = "alatNavStyleV25";
+
+      style.textContent = `
+
+        #alatNav {
+          position: fixed;
+          z-index: 100005;
+
+          bottom: max(
+            14px,
+            env(safe-area-inset-bottom)
+          );
+
+          left: 10px;
+          right: 10px;
+
+          width: min(
+            560px,
+            calc(100% - 20px)
+          );
+
+          margin: 0 auto;
+
+          display: grid;
+          grid-template-columns: .85fr 1.25fr 1.1fr;
+          gap: 8px;
+        }
+
+        #alatNav[hidden] {
+          display: none !important;
+        }
+
+        #alatNav button {
+          min-height: 66px;
+          padding: 10px 4px;
+
+          border: 2px solid transparent;
+          border-radius: 14px;
+
+          font-family: Arial, sans-serif;
+          font-size: clamp(12px, 3.6vw, 17px);
+          line-height: 1.15;
+          font-weight: 800;
+          text-align: center;
+
+          cursor: pointer;
+          touch-action: manipulation;
+
+          -webkit-tap-highlight-color: transparent;
+
+          box-shadow:
+            0 5px 0 rgba(4, 75, 18, .42),
+            0 8px 18px rgba(0, 0, 0, .22);
+        }
+
+        #alatNav .alat-menu {
+          background: #86D101;
+          color: #164B20;
+        }
+
+        #alatNav .alat-prev {
+          background: #E8F6DF;
+          color: #166127;
+          border-color: #A8D994;
+        }
+
+        #alatNav .alat-next {
+          background: #FD9802;
+          color: #FFFFFF;
+        }
+
+        #alatNav button:disabled {
+          opacity: .48;
+          box-shadow: none;
+        }
+
+        #alatNav button:active:not(:disabled) {
+          transform: translateY(3px);
+        }
+
+        #alatNav button:focus-visible {
+          outline: 3px solid #058901;
+          outline-offset: 3px;
+        }
+
+        @media (max-height: 480px)
+          and (orientation: landscape) {
+
+          #alatNav {
+            bottom: 6px;
+          }
+
+          #alatNav button {
+            min-height: 46px;
+            padding: 6px 3px;
+          }
+        }
+      `;
+
+      document.head.appendChild(style);
     }
 
-    function attach() {
+    let nav = $("alatNav");
 
-      const canvas = scene.canvas;
+    if (!nav) {
+      nav = document.createElement("nav");
+      nav.id = "alatNav";
+      document.body.appendChild(nav);
+    }
+
+    nav.setAttribute(
+      "aria-label",
+      "Navigasi Belajar Alat Industri IMIP"
+    );
+
+    nav.hidden = true;
+
+    nav.innerHTML = `
+
+      <button
+        type="button"
+        class="alat-menu"
+        data-action="home">
+        MENU
+      </button>
+
+      <button
+        type="button"
+        class="alat-prev"
+        data-action="prev">
+        SEBELUMNYA
+      </button>
+
+      <button
+        type="button"
+        class="alat-next"
+        data-action="next">
+        LANJUT
+      </button>
+    `;
+
+    // ======================================
+    // INTERAKSI TOMBOL NAVIGASI
+    // ======================================
+
+    nav.addEventListener("click", event => {
+
+      if (!active) return;
+
+      const button =
+        event.target.closest("button");
 
       if (
-        !canvas ||
-        canvas.dataset.alatTouchV24
+        !button ||
+        !nav.contains(button) ||
+        button.disabled
       ) {
         return;
       }
 
-      canvas.dataset.alatTouchV24 = "1";
+      const action = button.dataset.action;
 
-      const raycaster = new THREE.Raycaster();
-      const pointer = new THREE.Vector2();
+      if (action === "home") {
 
-      let down = null;
+        exit();
 
+      } else if (action === "prev") {
 
-      // CATAT POSISI AWAL JARI
-      canvas.addEventListener(
-        "pointerdown",
-        event => {
+        if (index > 0) {
+          index--;
+          render();
+        }
 
-          if (!active) return;
+      } else if (action === "next") {
 
-          down = {
-            id: event.pointerId,
-            x: event.clientX,
-            y: event.clientY
-          };
-        },
-        { passive: true }
-      );
+        if (index < ITEMS.length - 1) {
 
+          index++;
+          render();
 
-      canvas.addEventListener(
-        "pointercancel",
-        () => {
-          down = null;
-        },
-        { passive: true }
-      );
+        } else {
 
+          exit();
 
-      // DETEKSI SENTUHAN HP
-      canvas.addEventListener(
-        "pointerup",
-        event => {
-
-          if (!active) return;
-
-          if (
-            !$("imipAlatBoard")?.object3D.visible
-          ) {
-            return;
-          }
-
-          if (
-            typeof state === "undefined" ||
-            state.screen !== "alat3d" ||
-            !state.markerFound
-          ) {
-            return;
-          }
-
-          if (
-            event.pointerType === "mouse" &&
-            event.button !== 0
-          ) {
-            return;
-          }
-
-          if (!scene.camera) return;
-
-
-          // Hindari salah tekan ketika jari
-          // sedang menggeser layar.
-          if (
-            down &&
-            down.id === event.pointerId
-          ) {
-
-            const distance = Math.hypot(
-              event.clientX - down.x,
-              event.clientY - down.y
-            );
-
-            down = null;
-
-            if (distance > 22) {
-              return;
-            }
-          }
-
-
-          // POSISI KANVAS
-          const rect =
-            canvas.getBoundingClientRect();
-
-          if (
-            !rect.width ||
-            !rect.height
-          ) {
-            return;
-          }
-
-
-          // KOORDINAT JARI KE KOORDINAT AR
-          pointer.x =
-            ((event.clientX - rect.left) / rect.width)
-            * 2 - 1;
-
-          pointer.y =
-            -((event.clientY - rect.top) / rect.height)
-            * 2 + 1;
-
-
-          // UPDATE POSISI OBJEK DAN KAMERA
-          scene.object3D.updateMatrixWorld(true);
-
-          scene.camera.updateMatrixWorld(true);
-
-          raycaster.setFromCamera(
-            pointer,
-            scene.camera
-          );
-
-
-          // DAFTAR TOMBOL YANG BISA DITEKAN
-          const targets = [
-            {
-              id: "alatMenuHit",
-              action: "menu"
-            },
-
-            ...(
-              index > 0
-                ? [{
-                    id: "alatPrevHit",
-                    action: "prev"
-                  }]
-                : []
-            ),
-
-            {
-              id: "alatNextHit",
-              action: "next"
-            }
-          ];
-
-
-          const meshes = [];
-          const actions = new Map();
-
-          for (const target of targets) {
-
-            const mesh =
-              $(target.id)?.getObject3D("mesh");
-
-            if (!mesh) continue;
-
-            meshes.push(mesh);
-
-            actions.set(
-              mesh.uuid,
-              target.action
-            );
-          }
-
-
-          // CARI BIDANG TOMBOL YANG DISENTUH
-          const hits =
-            raycaster.intersectObjects(
-              meshes,
-              false
-            );
-
-          if (!hits.length) return;
-
-          const action =
-            actions.get(
-              hits[0].object.uuid
-            );
-
-
-          // ==================================
-          // AKSI MENU
-          // ==================================
-          if (action === "menu") {
-
-            exit();
-
-          }
-
-          // ==================================
-          // AKSI SEBELUMNYA
-          // ==================================
-          else if (action === "prev") {
-
-            if (index > 0) {
-
-              index--;
-
-              render();
-            }
-
-          }
-
-          // ==================================
-          // AKSI LANJUT / SELESAI
-          // ==================================
-          else if (action === "next") {
-
-            if (index < ITEMS.length - 1) {
-
-              index++;
-
-              render();
-
-            } else {
-
-              exit();
-
-            }
-          }
-
-        },
-        { passive: true }
-      );
-
-    }
-
-
-    if (scene.canvas) {
-
-      attach();
-
-    } else {
-
-      scene.addEventListener(
-        "renderstart",
-        attach,
-        { once: true }
-      );
-
-    }
+        }
+      }
+    });
   }
 
 
-  // ================================================
-  // 7. MEMPERBARUI KONTEN ALAT
-  // ================================================
+  // ==========================================
+  // 7. MEMPERBARUI KONTEN
+  // ==========================================
 
   function setText(id, value) {
 
@@ -1058,56 +870,35 @@
     }
   }
 
-
   function render() {
 
     const item = ITEMS[index];
 
     if (!item) return;
 
-
-    // NOMOR ALAT
     setText(
       "alatCounter",
       `ALAT ${index + 1} / ${ITEMS.length}`
     );
 
-
-    // JUDUL ALAT
     setText(
       "alatTitle",
       item.name
     );
 
-
-    // FUNGSI ALAT
     setText(
       "alatFunction",
       item.use
     );
 
-
-    // PERHATIAN KESELAMATAN
     setText(
       "alatSafety",
       `PERHATIKAN: ${item.safety}`
     );
 
-
-    // LABEL TOMBOL LANJUT
-    setText(
-      "alatNextLabel",
-      index === ITEMS.length - 1
-        ? "SELESAI"
-        : "LANJUT"
-    );
-
-
-    // PERGANTIAN MODEL 3D
     const model = $("alatObject");
 
     if (model) {
-
       model.setAttribute(
         "imip-alat-model",
         "type",
@@ -1115,23 +906,30 @@
       );
     }
 
+    const nav = $("alatNav");
 
-    // TOMBOL SEBELUMNYA
-    const prev = $("alatPrevGroup");
+    if (nav) {
 
-    if (prev) {
+      const prev = nav.querySelector(".alat-prev");
+      const next = nav.querySelector(".alat-next");
 
-      prev.setAttribute(
-        "visible",
-        index > 0
-      );
+      if (prev) {
+        prev.disabled = index === 0;
+      }
+
+      if (next) {
+        next.textContent =
+          index === ITEMS.length - 1
+            ? "SELESAI"
+            : "LANJUT";
+      }
     }
   }
 
 
-  // ================================================
+  // ==========================================
   // 8. MEMULAI PEMBELAJARAN
-  // ================================================
+  // ==========================================
 
   function start() {
 
@@ -1149,8 +947,7 @@
     state.screen = "alat3d";
     state.category = "pp";
 
-
-    // SEMBUNYIKAN PAPAN AR LAIN
+    // Sembunyikan halaman lain
     [
       "welcome3d",
       "menu3d",
@@ -1170,17 +967,14 @@
       }
     });
 
-
-    // TAMPILKAN PAPAN ALAT INDUSTRI
+    // Tampilkan papan alat industri
     $("imipAlatBoard").setAttribute(
       "visible",
       true
     );
 
-
-    // SEMBUNYIKAN KONTROL HTML LAMA
+    // Sembunyikan kontrol halaman lain
     [
-      "alatNav",
       "touchDock",
       "startBackup",
       "k3FixedNav",
@@ -1195,20 +989,28 @@
       }
     });
 
+    // Tampilkan navigasi alat industri
+    if ($("alatNav")) {
+      $("alatNav").hidden = false;
+    }
 
     render();
   }
 
 
-  // ================================================
+  // ==========================================
   // 9. KEMBALI KE MENU
-  // ================================================
+  // ==========================================
 
   function exit() {
 
     if (!active) return;
 
     active = false;
+
+    if ($("alatNav")) {
+      $("alatNav").hidden = true;
+    }
 
     const board = $("imipAlatBoard");
 
@@ -1225,9 +1027,9 @@
   }
 
 
-  // ================================================
+  // ==========================================
   // 10. INISIALISASI
-  // ================================================
+  // ==========================================
 
   window.IMIPAlat3D = {
     start,
@@ -1235,18 +1037,15 @@
     items: ITEMS
   };
 
-
   function setup() {
 
     buildBoard();
-
-    installARTouch();
+    buildNav();
 
     console.log(
-      "IMIP ALAT V24: tombol navigasi AR siap"
+      "IMIP ALAT V25: Navigasi siap"
     );
   }
-
 
   if (document.readyState === "loading") {
 
@@ -1258,7 +1057,6 @@
   } else {
 
     setup();
-
   }
 
 })();
