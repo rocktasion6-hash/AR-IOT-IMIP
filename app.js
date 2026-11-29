@@ -1741,3 +1741,717 @@ if (document.readyState === "loading") {
 
   initialize();
 }
+
+
+/* =====================================================
+   IMIP QUIZ V24
+   EFEK VISUAL SAAT SEMUA TOMBOL DITEKAN
+
+   - Welcome / MULAI
+   - Empat menu utama
+   - Belajar Alat Industri
+   - Kuis PP dan Kuis K3
+   - Tombol HTML
+
+   Belajar K3 menggunakan efek V32 yang sudah ada.
+
+   Kode ini HANYA memberi efek visual.
+   Tidak menjalankan aksi navigasi atau menjawab kuis.
+   ===================================================== */
+
+(function installIMIPPressFeedback() {
+
+  if (window.IMIPPressFeedbackV24) return;
+
+  window.IMIPPressFeedbackV24 = true;
+
+  const get = id => document.getElementById(id);
+
+
+  // ================================================
+  // 1. STYLE EFEK TOMBOL DAN SENTUHAN
+  // ================================================
+
+  function installStyle() {
+
+    if (get("imip-feedback-style-v24")) return;
+
+    const style = document.createElement("style");
+
+    style.id = "imip-feedback-style-v24";
+
+    style.textContent = `
+      button.imip-pressing:not(:disabled),
+      button:active:not(:disabled) {
+        transform: scale(.96) !important;
+        filter: brightness(1.12);
+
+        box-shadow:
+          0 0 0 3px rgba(253, 152, 2, .72) !important;
+      }
+
+      .imip-tap-ring {
+        position: fixed;
+        z-index: 10040;
+
+        width: 42px;
+        height: 42px;
+
+        border-radius: 50%;
+
+        border: 3px solid rgba(253, 152, 2, .92);
+        background: rgba(253, 152, 2, .15);
+
+        box-shadow:
+          0 0 0 3px rgba(255, 255, 255, .45);
+
+        pointer-events: none !important;
+
+        transform:
+          translate(-50%, -50%) scale(.65);
+
+        animation:
+          imip-tap-v24 320ms ease-out forwards;
+      }
+
+      @keyframes imip-tap-v24 {
+        0% {
+          opacity: 1;
+          transform:
+            translate(-50%, -50%) scale(.65);
+        }
+
+        100% {
+          opacity: 0;
+          transform:
+            translate(-50%, -50%) scale(1.28);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .imip-tap-ring {
+          animation-duration: 100ms;
+        }
+      }
+    `;
+
+    document.head.appendChild(style);
+  }
+
+
+  // ================================================
+  // 2. LINGKARAN PENANDA SENTUHAN
+  // ================================================
+
+  function ring(x, y) {
+
+    const dot = document.createElement("span");
+
+    dot.className = "imip-tap-ring";
+
+    dot.style.left = `${x}px`;
+    dot.style.top = `${y}px`;
+
+    document.body.appendChild(dot);
+
+    dot.addEventListener(
+      "animationend",
+      () => dot.remove(),
+      { once: true }
+    );
+
+    setTimeout(() => dot.remove(), 450);
+  }
+
+
+  // ================================================
+  // 3. MENGUBAH WARNA TOMBOL SEMENTARA
+  // ================================================
+
+  function flashColor(
+    element,
+    highlight = "#FFD37A"
+  ) {
+
+    if (!element) return;
+
+    const original =
+      element.getAttribute("color");
+
+    element.setAttribute(
+      "color",
+      highlight
+    );
+
+    setTimeout(() => {
+
+      if (!element.isConnected) return;
+
+      const current =
+        element.getAttribute("color");
+
+      // Jangan menimpa warna yang sudah
+      // diperbarui oleh jawaban kuis.
+      if (
+        typeof current === "string" &&
+        current.toLowerCase() ===
+          highlight.toLowerCase()
+      ) {
+
+        if (original != null) {
+          element.setAttribute(
+            "color",
+            original
+          );
+        }
+      }
+
+    }, 170);
+  }
+
+
+  // ================================================
+  // 4. EFEK UNTUK HITBOX TRANSPARAN
+  // ================================================
+
+  function flashTransparentHit(element) {
+
+    if (!element) return;
+
+    const material =
+      element.getAttribute("material");
+
+    if (!material) return;
+
+    const originalColor = material.color;
+    const originalOpacity = material.opacity;
+
+    // Bidang tombol yang tadinya transparan
+    // terlihat oranye selama ditekan.
+    element.setAttribute(
+      "material",
+      "color",
+      "#FD9802"
+    );
+
+    element.setAttribute(
+      "material",
+      "opacity",
+      0.25
+    );
+
+    setTimeout(() => {
+
+      if (!element.isConnected) return;
+
+      const current =
+        element.getAttribute("material");
+
+      if (
+        current &&
+        Math.abs(
+          Number(current.opacity) - 0.25
+        ) < 0.001
+      ) {
+
+        element.setAttribute(
+          "material",
+          "color",
+          originalColor || "#FFFFFF"
+        );
+
+        element.setAttribute(
+          "material",
+          "opacity",
+          originalOpacity == null
+            ? 0
+            : originalOpacity
+        );
+      }
+
+    }, 170);
+  }
+
+
+  // ================================================
+  // 5. EFEK SESUAI MODUL YANG DIBUKA
+  // ================================================
+
+  function flash3D(element, screen) {
+
+    if (!element) return;
+
+
+    // --------------------------------------------
+    // KUIS K3 DAN KUIS PERATURAN PERUSAHAAN
+    // --------------------------------------------
+
+    if (screen === "quiz3d") {
+
+      const id = element.id || "";
+
+      // Pilihan jawaban A, B, C, D.
+      if (
+        id.startsWith("imipChoiceHit")
+      ) {
+
+        const number =
+          id.replace("imipChoiceHit", "");
+
+        flashColor(
+          get(`imipChoiceFace${number}`),
+          "#FDCA67"
+        );
+      }
+
+      // Tombol MENU dalam kuis.
+      else if (id === "imipQuizHomeHit") {
+
+        const face =
+          get("imipQuizHomeGroup")
+            ?.querySelector("a-box");
+
+        flashColor(
+          face,
+          "#C6F48D"
+        );
+      }
+
+      // Tombol SOAL LANJUT / LIHAT HASIL.
+      else if (id === "imipQuizNextHit") {
+
+        const face =
+          get("imipQuizNextFace");
+
+        // Abu-abu berarti belum ada
+        // jawaban yang dipilih.
+        if (
+          face?.getAttribute("color") !==
+          "#C9CFCA"
+        ) {
+
+          flashColor(
+            face,
+            "#FFBE57"
+          );
+        }
+      }
+
+      return;
+    }
+
+
+    // --------------------------------------------
+    // BELAJAR ALAT INDUSTRI IMIP
+    // --------------------------------------------
+
+    if (screen === "alat3d") {
+
+      const action =
+        element.dataset.action;
+
+      flashColor(
+        element,
+        action === "alat-next"
+          ? "#FFBD59"
+          : "#C7F39A"
+      );
+
+      return;
+    }
+
+
+    // --------------------------------------------
+    // WELCOME DAN EMPAT MENU UTAMA
+    // --------------------------------------------
+
+    if (
+      screen === "menu" ||
+      screen === "welcome"
+    ) {
+
+      flashTransparentHit(element);
+
+      return;
+    }
+
+
+    // --------------------------------------------
+    // TOMBOL KONTEN LAMA, JIKA DIGUNAKAN
+    // --------------------------------------------
+
+    if (element.hasAttribute("color")) {
+
+      flashColor(element);
+
+    } else {
+
+      flashTransparentHit(element);
+    }
+  }
+
+
+  // ================================================
+  // 6. CEK ELEMEN TERLIHAT DI PAPAN AR
+  // ================================================
+
+  function visibleWithParents(element) {
+
+    for (
+      let node = element;
+      node;
+      node = node.parentElement
+    ) {
+
+      if (
+        node.object3D &&
+        !node.object3D.visible
+      ) {
+        return false;
+      }
+
+      if (node.id === "imipTarget") {
+        break;
+      }
+    }
+
+    return true;
+  }
+
+
+  // ================================================
+  // 7. DETEKSI TOMBOL 3D YANG DITEKAN
+  // ================================================
+
+  function find3DTarget(scene, x, y) {
+
+    const canvas = scene.canvas;
+
+    if (
+      !canvas ||
+      !scene.camera
+    ) {
+      return null;
+    }
+
+    const rect =
+      canvas.getBoundingClientRect();
+
+    if (
+      !rect.width ||
+      !rect.height
+    ) {
+      return null;
+    }
+
+    const THREE =
+      window.AFRAME?.THREE;
+
+    if (!THREE) return null;
+
+    const screen = state.screen;
+
+    let candidates = [];
+
+
+    // =====================================
+    // WELCOME - MULAI
+    // =====================================
+
+    if (screen === "welcome") {
+
+      candidates = [
+        ...document.querySelectorAll(
+          "#welcome3d .clickable[data-action]"
+        )
+      ];
+    }
+
+
+    // =====================================
+    // EMPAT KARTU MENU UTAMA
+    // =====================================
+
+    else if (screen === "menu") {
+
+      candidates = [
+        ...document.querySelectorAll(
+          "#menu3d .clickable[data-action]"
+        )
+      ];
+    }
+
+
+    // =====================================
+    // BELAJAR ALAT INDUSTRI
+    // =====================================
+
+    else if (screen === "alat3d") {
+
+      candidates = [
+        ...document.querySelectorAll(
+          '#imipAlatBoard .clickable[data-action^="alat-"]'
+        )
+      ];
+    }
+
+
+    // =====================================
+    // KUIS PP / KUIS K3
+    // =====================================
+
+    else if (screen === "quiz3d") {
+
+      candidates = [
+
+        ...[0, 1, 2, 3].map(
+          i => get(`imipChoiceHit${i}`)
+        ),
+
+        get("imipQuizHomeHit"),
+
+        get("imipQuizNextHit")
+
+      ].filter(Boolean);
+    }
+
+
+    // =====================================
+    // KONTEN LEGACY (JIKA ADA)
+    // =====================================
+
+    else if (screen !== "learn") {
+
+      candidates = [
+        ...document.querySelectorAll(
+          "#content3d .clickable[data-action]"
+        )
+      ];
+    }
+
+
+    // Hanya proses tombol yang aktif.
+    const elements = candidates.filter(
+      element => {
+
+        if (
+          !element.getObject3D?.("mesh") ||
+          !visibleWithParents(element)
+        ) {
+          return false;
+        }
+
+        // Pada kuis, LANJUT baru aktif
+        // setelah peserta memilih jawaban.
+        if (
+          screen === "quiz3d" &&
+          element.id === "imipQuizNextHit" &&
+          get("imipQuizNextFace")
+            ?.getAttribute("color") === "#C9CFCA"
+        ) {
+          return false;
+        }
+
+        return true;
+      }
+    );
+
+    if (!elements.length) {
+      return null;
+    }
+
+
+    // =====================================
+    // RAYCASTING DARI TITIK JARI
+    // =====================================
+
+    scene.object3D.updateMatrixWorld(
+      true
+    );
+
+    scene.camera.updateMatrixWorld(
+      true
+    );
+
+    const raycaster =
+      new THREE.Raycaster();
+
+    const pointer =
+      new THREE.Vector2(
+
+        ((x - rect.left) / rect.width)
+          * 2 - 1,
+
+        -((y - rect.top) / rect.height)
+          * 2 + 1
+      );
+
+    raycaster.setFromCamera(
+      pointer,
+      scene.camera
+    );
+
+
+    const meshes = elements.map(
+      element =>
+        element.getObject3D("mesh")
+    );
+
+    const hits =
+      raycaster.intersectObjects(
+        meshes,
+        false
+      );
+
+    if (!hits.length) {
+      return null;
+    }
+
+
+    return elements.find(
+      element =>
+        element.getObject3D("mesh") ===
+        hits[0].object
+    ) || null;
+  }
+
+
+  // ================================================
+  // 8. AKTIFKAN EFEK UNTUK SELURUH APLIKASI
+  // ================================================
+
+  function setup() {
+
+    installStyle();
+
+
+    // Cukup satu listener. Tombol HTML dan
+    // objek AR yang dibuat kemudian juga
+    // langsung mendapat efek.
+    document.addEventListener(
+      "pointerdown",
+      event => {
+
+        // Abaikan klik kanan mouse.
+        if (
+          event.pointerType === "mouse" &&
+          event.button !== 0
+        ) {
+          return;
+        }
+
+
+        // ------------------------------------
+        // TOMBOL HTML
+        // ------------------------------------
+
+        const button =
+          event.target?.closest?.("button");
+
+        if (
+          button &&
+          !button.disabled
+        ) {
+
+          button.classList.add(
+            "imip-pressing"
+          );
+
+          ring(
+            event.clientX,
+            event.clientY
+          );
+
+          setTimeout(() => {
+
+            button.classList.remove(
+              "imip-pressing"
+            );
+
+          }, 175);
+
+          return;
+        }
+
+
+        // ------------------------------------
+        // BELAJAR K3 SUDAH MENGGUNAKAN V32
+        // ------------------------------------
+
+        if (
+          !state.markerFound ||
+          (
+            state.screen === "learn" &&
+            state.category === "k3"
+          )
+        ) {
+          return;
+        }
+
+
+        // ------------------------------------
+        // TOMBOL PADA KANVAS AR
+        // ------------------------------------
+
+        const scene =
+          get("arScene");
+
+        if (
+          !scene ||
+          event.target !== scene.canvas
+        ) {
+          return;
+        }
+
+        const hit =
+          find3DTarget(
+            scene,
+            event.clientX,
+            event.clientY
+          );
+
+        if (!hit) return;
+
+
+        // Ubah warna tombol sebentar.
+        flash3D(
+          hit,
+          state.screen
+        );
+
+
+        // Lingkaran sebagai konfirmasi
+        // visual bahwa tombol tersentuh.
+        ring(
+          event.clientX,
+          event.clientY
+        );
+
+      },
+      {
+        capture: true,
+        passive: true
+      }
+    );
+  }
+
+
+  // ================================================
+  // 20. INISIALISASI
+  // ================================================
+
+  if (
+    document.readyState === "loading"
+  ) {
+
+    document.addEventListener(
+      "DOMContentLoaded",
+      setup
+    );
+
+  } else {
+
+    setup();
+  }
+
+})();
