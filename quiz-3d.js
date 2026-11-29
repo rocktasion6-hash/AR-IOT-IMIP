@@ -1,18 +1,17 @@
 
 "use strict";
 
-// =========================================================
-// IMIP QUIZ V19 - QUIZ 3D (FILE TERPISAH)
-// Papan AR + model GLB + pilihan A/B/C/D di layar HP.
-// Menggunakan A-Frame, MindAR, dan komponen k3-apd-model.
-// Tidak mengubah menu, pembelajaran K3, atau k3-learn-3d.js.
-// =========================================================
+// =====================================================
+// IMIP QUIZ V20 - JAWABAN A B C D LANGSUNG DI PAPAN AR
+// File baru: quiz-3d.js
+// Welcome, menu, belajar K3, dan file GLB tidak diubah.
+// =====================================================
 
 (function () {
 
-  // ========================================
-  // 1. DATA SOAL
-  // ========================================
+  // ================================================
+  // 1. DATA SOAL K3 DAN PP
+  // ================================================
 
   const DATA = {
 
@@ -29,11 +28,10 @@
         ],
         correct: 0
       },
-
       {
         model: "harness",
         question:
-          "Apa yang diperiksa sebelum menggunakan full-body harness?",
+          "Apa yang diperiksa sebelum memakai full-body harness?",
         options: [
           "Warna tali pengikat",
           "Webbing, jahitan, dan pengait",
@@ -42,7 +40,6 @@
         ],
         correct: 1
       },
-
       {
         model: "goggles",
         question:
@@ -55,7 +52,6 @@
         ],
         correct: 2
       },
-
       {
         model: "respirator",
         question:
@@ -64,11 +60,10 @@
           "Bentuk yang paling menarik",
           "Ukuran terbesar untuk semua orang",
           "Filter apa pun selalu cocok",
-          "Jenis filter, paparan, dan kecocokan wajah"
+          "Jenis filter dan kecocokan wajah"
         ],
         correct: 3
       },
-
       {
         model: "gloves",
         question:
@@ -76,12 +71,11 @@
         options: [
           "Risiko dan jenis pekerjaan",
           "Warna sarung tangan",
-          "Harga yang paling rendah",
+          "Harga paling rendah",
           "Ukuran yang paling besar"
         ],
         correct: 0
       },
-
       {
         model: "boots",
         question:
@@ -94,11 +88,10 @@
         ],
         correct: 1
       },
-
       {
         model: "vest",
         question:
-          "Apa fungsi utama pita reflektif pada rompi?",
+          "Apa fungsi pita reflektif pada rompi?",
         options: [
           "Menyaring debu kerja",
           "Mencegah benturan kepala",
@@ -107,7 +100,6 @@
         ],
         correct: 2
       },
-
       {
         model: "earmuffs",
         question:
@@ -116,7 +108,7 @@
           "Melepas bantalan telinga",
           "Menggunakan satu sisi saja",
           "Memilih berdasarkan warna",
-          "Memilih tipe sesuai kebisingan dan memasangnya rapat"
+          "Tipe sesuai kebisingan dan pas di telinga"
         ],
         correct: 3
       }
@@ -134,7 +126,6 @@
         ],
         correct: 0
       },
-
       {
         question:
           "Jika berhalangan hadir, apa langkah yang tepat?",
@@ -146,14 +137,13 @@
         ],
         correct: 1
       },
-
       {
         question:
-          "Jika ada kendala pekerjaan, sebaiknya karyawan?",
+          "Jika ada kendala pekerjaan, karyawan sebaiknya?",
         options: [
           "Menyembunyikan kendala",
           "Mengabaikan masalah",
-          "Melapor lewat jalur yang ditetapkan",
+          "Melapor melalui jalur yang ditetapkan",
           "Mengubah prosedur tanpa izin"
         ],
         correct: 2
@@ -162,52 +152,63 @@
   };
 
 
-  // ========================================
+  // ================================================
   // 2. STATUS KUIS
-  // ========================================
+  // ================================================
 
   const quiz = {
     category: null,
     index: 0,
     selected: null,
     score: 0,
-    phase: "question"
+    phase: "off"
   };
 
 
-  // ========================================
-  // 3. HELPER
-  // ========================================
+  // ================================================
+  // 3. FUNGSI BANTUAN
+  // ================================================
 
-  const $ = (id) =>
+  const $ = id =>
     document.getElementById(id);
 
-  const showAR = (id, value) => {
-    const el = $(id);
+  const setVisible = (id, value) => {
 
-    if (el) {
-      el.setAttribute("visible", value);
+    const element = $(id);
+
+    if (element) {
+      element.setAttribute(
+        "visible",
+        Boolean(value)
+      );
     }
   };
 
-  const textAR = (id, value) => {
-    const el = $(id);
+  const setText = (id, value) => {
 
-    if (el) {
-      el.setAttribute("value", String(value));
+    const element = $(id);
+
+    if (element) {
+      element.setAttribute(
+        "value",
+        String(value)
+      );
     }
   };
 
 
-  // ========================================
+  // ================================================
   // 4. MEMBUAT PAPAN KUIS 3D
-  // ========================================
+  // ================================================
 
   function buildBoard() {
 
     const target = $("imipTarget");
 
-    if (!target || $("imipQuiz3d")) {
+    if (
+      !target ||
+      $("imipQuiz3d")
+    ) {
       return;
     }
 
@@ -218,57 +219,62 @@
 
     board.setAttribute(
       "position",
-      "0 0.23 0.14"
+      "0 0.10 0.14"
     );
 
     board.setAttribute(
       "visible",
-      false
+      "false"
     );
 
     board.innerHTML = `
 
       <a-entity
+        id="imipQuizFloat"
         animation__float="
           property: position;
           from: 0 0 0;
-          to: 0 0.012 0;
+          to: 0 0.010 0;
           dir: alternate;
-          dur: 2700;
+          dur: 2600;
           loop: true;
           easing: easeInOutSine">
 
-        <!-- PAPAN UTAMA HIJAU -->
+        <!-- PAPAN HIJAU -->
         <a-box
-          position="0 0 -0.035"
-          width="1.52"
-          height="1.23"
-          depth="0.085"
+          position="0 0 -0.036"
+          width="1.53"
+          height="1.86"
+          depth="0.080"
           color="#045B12">
         </a-box>
 
-        <!-- LAPISAN ORANYE -->
+        <!-- BINGKAI ORANYE -->
         <a-box
-          position="0 0 -0.004"
-          width="1.48"
-          height="1.19"
-          depth="0.047"
+          position="0 0 -0.003"
+          width="1.49"
+          height="1.82"
+          depth="0.046"
           color="#FD9802">
         </a-box>
 
-        <!-- PERMUKAAN PUTIH -->
+        <!-- DASAR PUTIH -->
         <a-plane
-          position="0 0 0.028"
-          width="1.43"
-          height="1.14"
+          position="0 0 0.029"
+          width="1.44"
+          height="1.77"
           color="#FFFFFF">
         </a-plane>
 
-        <!-- HEADER -->
+
+        <!-- =====================================
+             HEADER KUIS
+        ====================================== -->
+
         <a-box
-          position="0 0.458 0.064"
+          position="0 0.742 0.062"
           width="1.42"
-          height="0.18"
+          height="0.175"
           depth="0.035"
           color="#058901">
         </a-box>
@@ -276,48 +282,52 @@
         <a-text
           id="imipQuizHeading"
           value="LATIHAN SOAL K3"
-          position="0 0.441 0.095"
-          width="1.16"
+          position="0 0.721 0.092"
           align="center"
+          width="1.20"
           color="#FFFFFF">
         </a-text>
 
         <a-text
           id="imipQuizCount"
           value="SOAL 1 / 8"
-          position="0 0.339 0.078"
-          width="0.80"
+          position="0 0.618 0.079"
           align="center"
+          width="0.78"
           color="#058901">
         </a-text>
 
-        <!-- AREA OBJEK KIRI -->
+
+        <!-- =====================================
+             AREA MODEL APD KIRI
+        ====================================== -->
+
         <a-box
-          position="-0.35 -0.047 0.052"
+          position="-0.355 0.215 0.051"
           width="0.65"
-          height="0.66"
-          depth="0.036"
+          height="0.64"
+          depth="0.034"
           color="#E5F5DB">
         </a-box>
 
         <a-plane
-          position="-0.35 -0.31 0.076"
+          position="-0.355 -0.034 0.075"
           width="0.54"
-          height="0.026"
+          height="0.024"
           color="#86D101">
         </a-plane>
 
-        <!-- OBJEK APD 3D REALISTIS -->
+        <!-- OBJEK APD GLB BERPUTAR -->
         <a-entity
           id="imipQuizAPDGroup"
-          position="-0.35 -0.047 0.23">
+          position="-0.355 0.215 0.222">
 
           <a-entity
-            animation__rotate="
+            animation__turn="
               property: rotation;
               from: 0 0 0;
               to: 0 360 0;
-              dur: 13000;
+              dur: 11000;
               loop: true;
               easing: linear">
 
@@ -329,111 +339,290 @@
           </a-entity>
         </a-entity>
 
-        <!-- BUKU 3D UNTUK SOAL PP -->
+
+        <!-- =====================================
+             BUKU 3D UNTUK KUIS PP
+        ====================================== -->
+
         <a-entity
           id="imipQuizBook"
-          position="-0.35 -0.047 0.23"
           visible="false"
-          animation__rotate="
+          position="-0.355 0.215 0.221"
+          animation__turn="
             property: rotation;
             from: 0 -15 0;
             to: 0 15 0;
+            dur: 2700;
             dir: alternate;
-            dur: 2500;
             loop: true;
             easing: easeInOutSine">
 
           <a-box
-            width="0.34"
+            width="0.35"
             height="0.45"
-            depth="0.075"
+            depth="0.080"
             color="#058901">
           </a-box>
 
           <a-box
-            position="0.018 0 0.044"
+            position="0.024 0 0.045"
             width="0.29"
             height="0.40"
-            depth="0.012"
+            depth="0.011"
             color="#FFFFFF">
           </a-box>
 
           <a-box
-            position="-0.15 0 0.053"
-            width="0.023"
+            position="-0.16 0 0.052"
+            width="0.022"
             height="0.45"
-            depth="0.012"
+            depth="0.015"
             color="#FD9802">
           </a-box>
 
           <a-text
             value="PP"
             align="center"
-            width="0.44"
-            position="0 -0.04 0.064"
+            width="0.40"
+            position="0.025 -0.04 0.066"
             color="#058901">
           </a-text>
 
         </a-entity>
 
-        <!-- NAMA MODEL -->
+
+        <!-- NAMA MODEL 3D -->
         <a-text
           id="imipQuizObjectName"
           value="HELM KESELAMATAN"
-          position="-0.35 -0.405 0.085"
-          width="0.62"
-          wrap-count="24"
+          position="-0.355 -0.125 0.083"
           align="center"
+          width="0.58"
+          wrap-count="23"
           color="#376A3B">
         </a-text>
 
-        <!-- PANEL PERTANYAAN KANAN -->
+
+        <!-- =====================================
+             AREA PERTANYAAN KANAN
+        ====================================== -->
+
         <a-plane
-          position="0.37 -0.047 0.055"
+          position="0.365 0.215 0.055"
           width="0.66"
-          height="0.66"
+          height="0.64"
           color="#F7FFF2">
         </a-plane>
 
         <a-plane
-          position="0.066 -0.047 0.067"
+          position="0.065 0.215 0.068"
           width="0.013"
-          height="0.56"
+          height="0.55"
           color="#86D101">
         </a-plane>
 
         <a-text
           id="imipQuizCategory"
           value="KESELAMATAN KERJA"
-          position="0.10 0.220 0.086"
-          width="0.55"
+          position="0.095 0.475 0.086"
           anchor="left"
           align="left"
           baseline="top"
-          wrap-count="20"
+          width="0.56"
+          wrap-count="19"
           color="#058901">
         </a-text>
 
         <a-text
           id="imipQuizQuestion3d"
-          value="Pertanyaan tampil di sini."
-          position="0.10 0.108 0.087"
-          width="0.55"
+          value="Pertanyaan kuis tampil di sini."
+          position="0.095 0.358 0.086"
           anchor="left"
           align="left"
           baseline="top"
+          width="0.56"
           wrap-count="24"
           color="#184C2B">
         </a-text>
 
-        <!-- PETUNJUK -->
+
+        <!-- =====================================
+             PILIHAN A, B, C, D
+             LANGSUNG DI PAPAN AR
+        ====================================== -->
+
+        ${[0, 1, 2, 3].map(i => {
+
+          const x =
+            (i % 2 === 0)
+              ? -0.355
+              : 0.355;
+
+          const y =
+            (i < 2)
+              ? -0.295
+              : -0.515;
+
+          return `
+
+            <a-entity
+              id="imipChoice${i}"
+              position="${x} ${y} 0">
+
+              <!-- KARTU JAWABAN -->
+              <a-box
+                id="imipChoiceFace${i}"
+                position="0 0 0.112"
+                width="0.675"
+                height="0.190"
+                depth="0.017"
+                color="#ECF9E6">
+              </a-box>
+
+              <!-- HURUF JAWABAN -->
+              <a-text
+                id="imipChoiceLetter${i}"
+                value="${"ABCD"[i]}"
+                position="-0.295 -0.008 0.138"
+                align="center"
+                baseline="center"
+                width="0.27"
+                color="#058901">
+              </a-text>
+
+              <!-- TEKS JAWABAN -->
+              <a-text
+                id="imipChoiceText${i}"
+                value="Jawaban"
+                position="-0.241 0 0.139"
+                align="left"
+                anchor="left"
+                baseline="center"
+                width="0.50"
+                wrap-count="23"
+                color="#184C2B">
+              </a-text>
+
+              <!-- AREA SENTUH LEBIH LUAS -->
+              <a-plane
+                id="imipChoiceHit${i}"
+                position="0 0 0.176"
+                width="0.692"
+                height="0.205"
+                material="
+                  shader: flat;
+                  color: #FFFFFF;
+                  transparent: true;
+                  opacity: 0.001;
+                  depthWrite: false;
+                  side: double">
+              </a-plane>
+
+            </a-entity>
+
+          `;
+
+        }).join("")}
+
+
+        <!-- =====================================
+             STATUS JAWABAN
+        ====================================== -->
+
         <a-text
-          value="PILIH JAWABAN A, B, C ATAU D DI LAYAR HP"
-          position="0 -0.50 0.080"
-          width="1.18"
+          id="imipQuizNotice"
+          value="SENTUH SALAH SATU PILIHAN A - D"
+          position="0 -0.660 0.086"
           align="center"
-          color="#367447">
+          width="1.30"
+          wrap-count="48"
+          color="#376A3B">
         </a-text>
+
+
+        <!-- =====================================
+             TOMBOL MENU
+        ====================================== -->
+
+        <a-entity
+          id="imipQuizHomeGroup"
+          position="-0.355 -0.772 0">
+
+          <a-box
+            position="0 0 0.116"
+            width="0.670"
+            height="0.178"
+            depth="0.020"
+            color="#86D101">
+          </a-box>
+
+          <a-text
+            value="MENU"
+            position="0 -0.012 0.143"
+            align="center"
+            baseline="center"
+            width="0.55"
+            color="#164B20">
+          </a-text>
+
+          <a-plane
+            id="imipQuizHomeHit"
+            position="0 0 0.178"
+            width="0.692"
+            height="0.196"
+            material="
+              shader: flat;
+              transparent: true;
+              opacity: 0.001;
+              depthWrite: false;
+              side: double">
+          </a-plane>
+
+        </a-entity>
+
+
+        <!-- =====================================
+             TOMBOL LANJUT
+        ====================================== -->
+
+        <a-entity
+          id="imipQuizNextGroup"
+          position="0.355 -0.772 0">
+
+          <a-box
+            id="imipQuizNextFace"
+            position="0 0 0.116"
+            width="0.670"
+            height="0.178"
+            depth="0.020"
+            color="#C9CFCA">
+          </a-box>
+
+          <a-text
+            id="imipQuizNextLabel"
+            value="PILIH JAWABAN"
+            position="0 -0.012 0.143"
+            align="center"
+            baseline="center"
+            width="0.58"
+            wrap-count="18"
+            color="#FFFFFF">
+          </a-text>
+
+          <a-plane
+            id="imipQuizNextHit"
+            position="0 0 0.178"
+            width="0.692"
+            height="0.196"
+            material="
+              shader: flat;
+              transparent: true;
+              opacity: 0.001;
+              depthWrite: false;
+              side: double">
+          </a-plane>
+
+        </a-entity>
 
       </a-entity>
     `;
@@ -442,354 +631,227 @@
   }
 
 
-  // ========================================
-  // 5. MEMBUAT TOMBOL JAWABAN HTML
-  // ========================================
+  // ================================================
+  // 5. SISTEM SENTUH LANGSUNG PADA PAPAN AR
+  // ================================================
 
-  function buildControls() {
+  function installARTouch() {
 
-    if ($("imipQuizOverlay")) {
+    const scene = $("arScene");
+
+    if (!scene) {
       return;
     }
 
-    const style =
-      document.createElement("style");
+    function attach() {
 
-    style.textContent = `
+      const canvas = scene.canvas;
 
-      #imipQuizOverlay {
-        position: fixed;
-        z-index: 100002;
-        left: 10px;
-        right: 10px;
-
-        bottom: max(
-          12px,
-          env(safe-area-inset-bottom)
-        );
-
-        max-width: 570px;
-        max-height: 52dvh;
-
-        margin: 0 auto;
-        overflow-y: auto;
-        padding: 12px;
-
-        box-sizing: border-box;
-        border: 2px solid #FD9802;
-        border-radius: 17px;
-
-        background: rgba(
-          255, 255, 255, 0.97
-        );
-
-        box-shadow:
-          0 10px 30px rgba(0,0,0,0.24);
-
-        color: #184C2B;
-
-        font-family: Arial, sans-serif;
-        pointer-events: auto;
-      }
-
-      #imipQuizOverlay[hidden],
-      #imipQuizResult[hidden],
-      #imipQuizAnswers[hidden] {
-        display: none !important;
-      }
-
-      #imipQuizMobileQuestion {
-        margin: 0 0 9px;
-
-        font-size: 13px;
-        font-weight: 700;
-        line-height: 1.35;
-
-        text-align: center;
-        color: #184C2B;
-      }
-
-      #imipQuizAnswers {
-        display: grid;
-
-        grid-template-columns:
-          repeat(2, minmax(0, 1fr));
-
-        gap: 9px;
-      }
-
-      #imipQuizOverlay .imipAnswer {
-        display: flex;
-        align-items: center;
-        gap: 7px;
-
-        width: 100%;
-        min-height: 72px;
-        padding: 8px;
-
-        box-sizing: border-box;
-        background: #F5FFF0;
-
-        border: 2px solid #C2DFAF;
-        border-radius: 12px;
-
-        color: #164B20;
-        text-align: left;
-
-        font: 700 clamp(
-          12px,
-          3.25vw,
-          15px
-        )/1.25 Arial, sans-serif;
-
-        cursor: pointer;
-        touch-action: manipulation;
-
-        -webkit-tap-highlight-color:
-          transparent;
-
-        overflow-wrap: anywhere;
-      }
-
-      #imipQuizOverlay .imipAnswer .letter {
-        display: inline-flex;
-        flex: 0 0 30px;
-
-        align-items: center;
-        justify-content: center;
-
-        height: 30px;
-
-        border-radius: 8px;
-
-        background: #058901;
-        color: #FFFFFF;
-
-        font-size: 17px;
-      }
-
-      #imipQuizOverlay
-      .imipAnswer[aria-pressed="true"] {
-        background: #FFF0C9;
-        border-color: #FD9802;
-      }
-
-      #imipQuizOverlay
-      .imipAnswer[aria-pressed="true"]
-      .letter {
-        background: #FD9802;
-      }
-
-      #imipQuizOverlay
-      .imipAnswer:active:not(:disabled) {
-        transform: scale(0.98);
-      }
-
-      #imipQuizOverlay
-      .imipAnswer:disabled:not(
-        [aria-pressed="true"]
+      if (
+        !canvas ||
+        canvas.dataset.imipQuizTouchV20
       ) {
-        opacity: 0.66;
+        return;
       }
 
-      #imipQuizFeedback {
-        margin: 9px 0 0;
+      canvas.dataset.imipQuizTouchV20 = "1";
 
-        text-align: center;
-        color: #376A3B;
+      const raycaster =
+        new AFRAME.THREE.Raycaster();
 
-        font-size: 12px;
-        font-weight: 700;
-      }
+      const point =
+        new AFRAME.THREE.Vector2();
 
-      #imipQuizFooter {
-        display: grid;
+      const targets = [
+        ...[0, 1, 2, 3].map(i => ({
+          id: `imipChoiceHit${i}`,
+          action: i
+        })),
 
-        grid-template-columns:
-          .9fr 1.2fr;
+        {
+          id: "imipQuizHomeHit",
+          action: "home"
+        },
 
-        gap: 9px;
-        margin-top: 10px;
-      }
-
-      #imipQuizFooter button {
-        min-height: 54px;
-        padding: 9px 6px;
-
-        border: 0;
-        border-radius: 12px;
-
-        font: 800 14px Arial, sans-serif;
-
-        cursor: pointer;
-        touch-action: manipulation;
-      }
-
-      #imipQuizHome {
-        background: #86D101;
-        color: #164B20;
-      }
-
-      #imipQuizNext {
-        background: #FD9802;
-        color: #FFFFFF;
-      }
-
-      #imipQuizNext:disabled {
-        opacity: 0.45;
-        cursor: default;
-      }
-
-      #imipQuizOverlay button:focus-visible {
-        outline: 3px solid #058901;
-        outline-offset: 2px;
-      }
-
-      #imipQuizResult {
-        padding: 10px 4px 4px;
-        text-align: center;
-      }
-
-      #imipQuizResult strong {
-        font-size: 28px;
-        color: #058901;
-      }
-
-      #imipQuizResult p {
-        margin: 6px 0;
-        font-size: 14px;
-      }
-
-      @media (max-height: 480px)
-        and (orientation: landscape) {
-
-        #imipQuizOverlay {
-          max-height: 72dvh;
-          padding: 7px;
-          bottom: 4px;
+        {
+          id: "imipQuizNextHit",
+          action: "next"
         }
+      ];
 
-        #imipQuizOverlay .imipAnswer {
-          min-height: 46px;
-          padding: 5px;
-        }
 
-        #imipQuizFooter button {
-          min-height: 42px;
-        }
-      }
-    `;
+      // ======================================
+      // EVENT SENTUH HP / KLIK MOUSE
+      // ======================================
 
-    document.head.appendChild(style);
+      canvas.addEventListener(
+        "pointerup",
+        (event) => {
 
-    // ======================================
-    // MEMBUAT PANEL JAWABAN
-    // ======================================
+          if (quiz.phase === "off") {
+            return;
+          }
 
-    const overlay =
-      document.createElement("section");
+          if (
+            typeof state === "undefined" ||
+            !state.markerFound
+          ) {
+            return;
+          }
 
-    overlay.id = "imipQuizOverlay";
-    overlay.hidden = true;
+          if (
+            !$("imipQuiz3d")?.object3D.visible
+          ) {
+            return;
+          }
 
-    overlay.setAttribute(
-      "aria-label",
-      "Kuis IMIP 3D"
-    );
+          if (
+            event.pointerType === "mouse" &&
+            event.button !== 0
+          ) {
+            return;
+          }
 
-    overlay.innerHTML = `
+          if (!scene.camera) {
+            return;
+          }
 
-      <p id="imipQuizMobileQuestion"></p>
+          const rect =
+            canvas.getBoundingClientRect();
 
-      <div id="imipQuizAnswers">
+          if (
+            !rect.width ||
+            !rect.height
+          ) {
+            return;
+          }
 
-        ${["A", "B", "C", "D"].map(
-          (letter, i) => `
+          // Mengubah koordinat sentuhan HP
+          // menjadi koordinat raycaster 3D.
 
-            <button
-              type="button"
-              class="imipAnswer"
-              data-choice="${i}"
-              aria-pressed="false">
+          point.x =
+            ((event.clientX - rect.left) / rect.width)
+            * 2 - 1;
 
-              <span class="letter">
-                ${letter}
-              </span>
+          point.y =
+            -((event.clientY - rect.top) / rect.height)
+            * 2 + 1;
 
-              <span id="imipQuizOption${i}">
-              </span>
 
-            </button>
+          // Perbarui matriks posisi objek AR
+          // yang bergerak mengikuti logo IMIP.
 
-          `
-        ).join("")}
+          scene.object3D.updateMatrixWorld(true);
 
-      </div>
+          scene.camera.updateMatrixWorld(true);
 
-      <p
-        id="imipQuizFeedback"
-        aria-live="polite">
-      </p>
-
-      <div
-        id="imipQuizResult"
-        hidden>
-      </div>
-
-      <div id="imipQuizFooter">
-
-        <button
-          type="button"
-          id="imipQuizHome">
-          MENU
-        </button>
-
-        <button
-          type="button"
-          id="imipQuizNext"
-          disabled>
-          PILIH JAWABAN
-        </button>
-
-      </div>
-    `;
-
-    document.body.appendChild(overlay);
-
-    // ======================================
-    // EVENT EMPAT TOMBOL
-    // ======================================
-
-    overlay.querySelectorAll(
-      ".imipAnswer"
-    ).forEach(button => {
-
-      button.addEventListener(
-        "click",
-        () => {
-          answer(
-            Number(button.dataset.choice)
+          raycaster.setFromCamera(
+            point,
+            scene.camera
           );
+
+
+          // ==================================
+          // KUMPULKAN BIDANG SENTUH
+          // ==================================
+
+          const meshes = [];
+
+          const actions =
+            new Map();
+
+          targets.forEach(item => {
+
+            const el = $(item.id);
+
+            const mesh =
+              el?.getObject3D("mesh");
+
+            if (
+              !mesh ||
+              !el.object3D.visible
+            ) {
+              return;
+            }
+
+            meshes.push(mesh);
+
+            actions.set(
+              mesh.uuid,
+              item.action
+            );
+
+          });
+
+
+          // ==================================
+          // CEK BIDANG YANG DISENTUH
+          // ==================================
+
+          const hits =
+            raycaster.intersectObjects(
+              meshes,
+              false
+            );
+
+          if (!hits.length) {
+            return;
+          }
+
+          const action =
+            actions.get(
+              hits[0].object.uuid
+            );
+
+
+          // ==================================
+          // JALANKAN AKSI
+          // ==================================
+
+          if (Number.isInteger(action)) {
+
+            answer(action);
+
+          } else if (action === "home") {
+
+            exit();
+
+          } else if (action === "next") {
+
+            next();
+
+          }
+
+        },
+        {
+          passive: true
+        }
+      );
+    }
+
+
+    // Jika kanvas sudah tersedia
+    if (scene.canvas) {
+
+      attach();
+
+    } else {
+
+      scene.addEventListener(
+        "renderstart",
+        attach,
+        {
+          once: true
         }
       );
 
-    });
-
-    $("imipQuizHome").addEventListener(
-      "click",
-      exit
-    );
-
-    $("imipQuizNext").addEventListener(
-      "click",
-      next
-    );
+    }
   }
 
 
-  // ========================================
-  // 6. MENAMPILKAN SOAL
-  // ========================================
+  // ================================================
+  // 6. MENAMPILKAN PERTANYAAN
+  // ================================================
 
   function renderQuestion() {
 
@@ -802,59 +864,66 @@
     const answered =
       quiz.selected !== null;
 
-    // Nomor soal dan judul
-    textAR(
+
+    // ======================================
+    // JUDUL DAN NOMOR SOAL
+    // ======================================
+
+    setText(
       "imipQuizHeading",
       quiz.category === "k3"
         ? "LATIHAN SOAL K3"
         : "LATIHAN SOAL PP"
     );
 
-    textAR(
+    setText(
       "imipQuizCount",
       `SOAL ${quiz.index + 1} / ${questions.length}`
     );
 
-    textAR(
+    setText(
       "imipQuizCategory",
       quiz.category === "k3"
         ? "KESELAMATAN KERJA"
         : "PERATURAN PERUSAHAAN"
     );
 
-    textAR(
+    setText(
       "imipQuizQuestion3d",
       item.question
     );
 
+
     // ======================================
-    // MENAMPILKAN OBJEK 3D
+    // PERGANTIAN OBJEK 3D
     // ======================================
 
-    const usingAPD =
+    const isK3 =
       quiz.category === "k3";
 
-    showAR(
+    setVisible(
       "imipQuizAPDGroup",
-      usingAPD
+      isK3
     );
 
-    showAR(
+    setVisible(
       "imipQuizBook",
-      !usingAPD
+      !isK3
     );
 
-    if (usingAPD) {
+    if (isK3) {
 
-      const object =
+      const apd =
         (window.IMIP_K3_ITEMS || [])
           .find(
             x => x.type === item.model
           );
 
-      textAR(
+      setText(
         "imipQuizObjectName",
-        object ? object.name : "OBJEK APD"
+        apd
+          ? apd.name
+          : "OBJEK APD"
       );
 
       const model =
@@ -867,78 +936,99 @@
           "type",
           item.model
         );
+
       }
 
     } else {
 
-      textAR(
+      setText(
         "imipQuizObjectName",
         "PERATURAN PERUSAHAAN"
       );
+
     }
 
-    // ======================================
-    // PERTANYAAN PADA HP
-    // ======================================
-
-    $("imipQuizMobileQuestion").textContent =
-      `Soal ${quiz.index + 1}/${questions.length}: ${item.question}`;
-
-    $("imipQuizResult").hidden = true;
-
-    $("imipQuizAnswers").hidden = false;
 
     // ======================================
-    // PILIHAN A, B, C, D
+    // EMPAT PILIHAN JAWABAN
     // ======================================
 
-    $("imipQuizOverlay")
-      .querySelectorAll(".imipAnswer")
-      .forEach((button, i) => {
+    [0, 1, 2, 3].forEach(i => {
 
-        $(`imipQuizOption${i}`).textContent =
-          item.options[i];
+      setVisible(
+        `imipChoice${i}`,
+        true
+      );
 
-        // Kunci semua pilihan jika
-        // satu jawaban sudah dipilih.
-        button.disabled = answered;
+      setText(
+        `imipChoiceText${i}`,
+        item.options[i]
+      );
 
-        button.setAttribute(
-          "aria-pressed",
-          String(quiz.selected === i)
-        );
+      setText(
+        `imipChoiceLetter${i}`,
+        "ABCD"[i]
+      );
 
-      });
+      // Pilihan yang ditekan disorot oranye
+      $("imipChoiceFace" + i).setAttribute(
+        "color",
+        quiz.selected === i
+          ? "#FFE4A3"
+          : "#ECF9E6"
+      );
 
-    $("imipQuizFeedback").textContent =
+      $("imipChoiceLetter" + i).setAttribute(
+        "color",
+        quiz.selected === i
+          ? "#AC5B00"
+          : "#058901"
+      );
+
+    });
+
+
+    // ======================================
+    // STATUS JAWABAN
+    // ======================================
+
+    setText(
+      "imipQuizNotice",
       answered
-        ? `Jawaban ${"ABCD"[quiz.selected]} tersimpan.`
-        : "Pilih satu jawaban. Jawaban akan dikunci setelah ditekan.";
+        ? `JAWABAN ${"ABCD"[quiz.selected]} TERSIMPAN`
+        : "SENTUH SALAH SATU PILIHAN A - D"
+    );
+
 
     // ======================================
-    // TOMBOL SOAL BERIKUTNYA
+    // TOMBOL LANJUT
     // ======================================
 
-    $("imipQuizNext").disabled =
-      !answered;
-
-    $("imipQuizNext").textContent =
+    setText(
+      "imipQuizNextLabel",
       !answered
         ? "PILIH JAWABAN"
         : quiz.index === questions.length - 1
           ? "LIHAT HASIL"
-          : "SOAL BERIKUTNYA";
+          : "SOAL LANJUT"
+    );
 
-    $("imipQuizOverlay").scrollTop = 0;
+    $("imipQuizNextFace").setAttribute(
+      "color",
+      answered
+        ? "#FD9802"
+        : "#C9CFCA"
+    );
   }
 
 
-  // ========================================
+  // ================================================
   // 7. MEMILIH JAWABAN
-  // ========================================
+  // ================================================
 
   function answer(index) {
 
+    // Hanya boleh menjawab satu kali
     if (
       quiz.phase !== "question" ||
       quiz.selected !== null
@@ -958,10 +1048,10 @@
       return;
     }
 
-    // Jawaban langsung dikunci.
+    // Simpan jawaban
     quiz.selected = index;
 
-    // Hanya satu kali menambah skor.
+    // Tambahkan skor hanya satu kali
     if (index === item.correct) {
       quiz.score++;
     }
@@ -970,18 +1060,21 @@
   }
 
 
-  // ========================================
-  // 8. LANJUT SOAL / ULANGI
-  // ========================================
+  // ================================================
+  // 8. LANJUT SOAL / ULANGI KUIS
+  // ================================================
 
   function next() {
 
-    // Ulangi kuis dari hasil
+    // Pada hasil, tombol digunakan
+    // untuk mengulangi kuis.
+
     if (quiz.phase === "result") {
       start(quiz.category);
       return;
     }
 
+    // Tidak boleh lanjut tanpa menjawab
     if (
       quiz.phase !== "question" ||
       quiz.selected === null
@@ -989,14 +1082,13 @@
       return;
     }
 
-    const questions =
-      DATA[quiz.category];
-
     if (
-      quiz.index < questions.length - 1
+      quiz.index <
+      DATA[quiz.category].length - 1
     ) {
 
       quiz.index++;
+
       quiz.selected = null;
 
       renderQuestion();
@@ -1009,9 +1101,9 @@
   }
 
 
-  // ========================================
-  // 9. HASIL KUIS
-  // ========================================
+  // ================================================
+  // 9. MENAMPILKAN HASIL KUIS
+  // ================================================
 
   function showResult() {
 
@@ -1021,50 +1113,66 @@
       DATA[quiz.category].length;
 
     const value = Math.round(
-      quiz.score * 100 / total
+      (quiz.score / total) * 100
     );
 
-    textAR(
-      "imipQuizCount",
+    setText(
+      "imipQuizHeading",
       "HASIL LATIHAN"
     );
 
-    textAR(
-      "imipQuizCategory",
+    setText(
+      "imipQuizCount",
       "LATIHAN SELESAI"
     );
 
-    textAR(
-      "imipQuizQuestion3d",
-      `NILAI ${value}. Jawaban benar ${quiz.score} dari ${total}.`
+    setText(
+      "imipQuizCategory",
+      "NILAI TES"
     );
 
-    $("imipQuizMobileQuestion").textContent =
-      "HASIL LATIHAN";
+    setText(
+      "imipQuizQuestion3d",
+      `NILAI ${value}. BENAR ${quiz.score} DARI ${total}.`
+    );
 
-    $("imipQuizAnswers").hidden = true;
+    setText(
+      "imipQuizObjectName",
+      quiz.category === "k3"
+        ? "HASIL KUIS K3"
+        : "HASIL KUIS PP"
+    );
 
-    $("imipQuizFeedback").textContent =
-      "";
+    // Sembunyikan jawaban A-D
+    [0, 1, 2, 3].forEach(i => {
 
-    $("imipQuizResult").hidden = false;
+      setVisible(
+        `imipChoice${i}`,
+        false
+      );
 
-    $("imipQuizResult").innerHTML = `
-      <strong>NILAI ${value}</strong>
-      <p>Benar: ${quiz.score} dari ${total} soal</p>
-      <p>Salah: ${total - quiz.score} soal</p>
-    `;
+    });
 
-    $("imipQuizNext").disabled = false;
+    setText(
+      "imipQuizNotice",
+      `BENAR ${quiz.score}  |  SALAH ${total - quiz.score}`
+    );
 
-    $("imipQuizNext").textContent =
-      "ULANGI KUIS";
+    setText(
+      "imipQuizNextLabel",
+      "ULANGI KUIS"
+    );
+
+    $("imipQuizNextFace").setAttribute(
+      "color",
+      "#FD9802"
+    );
   }
 
 
-  // ========================================
+  // ================================================
   // 10. MEMULAI KUIS
-  // ========================================
+  // ================================================
 
   function start(category) {
 
@@ -1076,26 +1184,32 @@
       return;
     }
 
-    if (
-      !$("imipQuiz3d") ||
-      !$("imipQuizOverlay")
-    ) {
+    if (!$("imipQuiz3d")) {
       return;
     }
 
     quiz.category = category;
+
     quiz.index = 0;
-    quiz.score = 0;
+
     quiz.selected = null;
+
+    quiz.score = 0;
+
     quiz.phase = "question";
 
-    // Screen khusus modul kuis baru.
+
+    // Sinkronkan dengan aplikasi utama
     state.screen = "quiz3d";
+
     state.category = category;
 
     state.questionIndex = 0;
+
     state.selectedAnswer = null;
+
     state.score = 0;
+
 
     // ======================================
     // SEMBUNYIKAN HALAMAN LAIN
@@ -1108,92 +1222,92 @@
       "content3d",
       "quiz3d"
     ].forEach(id => {
-      showAR(id, false);
+
+      setVisible(
+        id,
+        false
+      );
+
     });
 
-    showAR(
+    // Tampilkan papan kuis baru
+    setVisible(
       "imipQuiz3d",
       true
     );
 
-    // Jika sempat memakai HTML V18,
-    // sembunyikan kontrol lama.
-    const oldControls =
-      $("quizControls");
+    // Sembunyikan kontrol kuis versi lama
+    [
+      "quizControls",
+      "imipQuizOverlay",
+      "touchDock",
+      "startBackup"
+    ].forEach(id => {
 
-    if (oldControls) {
-      oldControls.hidden = true;
-    }
+      const element = $(id);
 
-    const dock =
-      $("touchDock");
+      if (element) {
+        element.hidden = true;
+      }
 
-    if (dock) {
-      dock.hidden = true;
-    }
-
-    const backup =
-      $("startBackup");
-
-    if (backup) {
-      backup.hidden = true;
-    }
-
-    $("imipQuizOverlay").hidden = false;
+    });
 
     renderQuestion();
   }
 
 
-  // ========================================
+  // ================================================
   // 11. KEMBALI KE MENU
-  // ========================================
+  // ================================================
 
   function exit() {
 
-    if (
-      quiz.phase !== "question" &&
-      quiz.phase !== "result"
-    ) {
+    if (quiz.phase === "off") {
       return;
     }
 
-    $("imipQuizOverlay").hidden = true;
+    quiz.phase = "off";
 
-    showAR(
+    quiz.category = null;
+
+    setVisible(
       "imipQuiz3d",
       false
     );
 
-    quiz.phase = "off";
-    quiz.category = null;
+    // Kembali menggunakan menu asli app.js
+    if (
+      typeof goHome === "function"
+    ) {
 
-    // Memakai fungsi menu app.js lama.
-    if (typeof goHome === "function") {
       goHome();
+
     }
   }
 
 
-  // ========================================
+  // ================================================
   // 12. INISIALISASI
-  // ========================================
+  // ================================================
 
   function setup() {
 
     buildBoard();
-    buildControls();
+
+    installARTouch();
 
     console.log(
-      "IMIP QUIZ V19: quiz-3d.js siap"
+      "IMIP QUIZ V20: Jawaban A-D tersedia langsung di papan AR"
     );
   }
+
 
   // Dipanggil dari app.js
   window.IMIPQuiz3D = {
     start,
     exit
   };
+
 
   if (
     document.readyState === "loading"
