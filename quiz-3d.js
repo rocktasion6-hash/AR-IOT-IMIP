@@ -2,15 +2,15 @@
 "use strict";
 
 // =====================================================
-// IMIP QUIZ V20 - JAWABAN A B C D LANGSUNG DI PAPAN AR
-// File baru: quiz-3d.js
+// IMIP QUIZ V21 - PILIHAN A B C D BISA DIUBAH
+// File: quiz-3d.js
 // Welcome, menu, belajar K3, dan file GLB tidak diubah.
 // =====================================================
 
 (function () {
 
   // ================================================
-  // 1. DATA SOAL K3 DAN PP
+  // 1. BANK SOAL K3 DAN PP
   // ================================================
 
   const DATA = {
@@ -18,8 +18,7 @@
     k3: [
       {
         model: "helmet",
-        question:
-          "Apa yang diperiksa sebelum memakai helm keselamatan?",
+        question: "Apa yang diperiksa sebelum memakai helm keselamatan?",
         options: [
           "Retakan dan suspensi helm",
           "Warna cat helm saja",
@@ -30,8 +29,7 @@
       },
       {
         model: "harness",
-        question:
-          "Apa yang diperiksa sebelum memakai full-body harness?",
+        question: "Apa yang diperiksa sebelum memakai full-body harness?",
         options: [
           "Warna tali pengikat",
           "Webbing, jahitan, dan pengait",
@@ -42,8 +40,7 @@
       },
       {
         model: "goggles",
-        question:
-          "Kacamata pelindung dipilih berdasarkan apa?",
+        question: "Kacamata pelindung dipilih berdasarkan apa?",
         options: [
           "Warna gagangnya saja",
           "Harga pembeliannya",
@@ -54,8 +51,7 @@
       },
       {
         model: "respirator",
-        question:
-          "Apa yang penting saat memilih respirator kerja?",
+        question: "Apa yang penting saat memilih respirator kerja?",
         options: [
           "Bentuk yang paling menarik",
           "Ukuran terbesar untuk semua orang",
@@ -66,8 +62,7 @@
       },
       {
         model: "gloves",
-        question:
-          "Apa dasar memilih sarung tangan pelindung?",
+        question: "Apa dasar memilih sarung tangan pelindung?",
         options: [
           "Risiko dan jenis pekerjaan",
           "Warna sarung tangan",
@@ -78,8 +73,7 @@
       },
       {
         model: "boots",
-        question:
-          "Apa yang perlu diperiksa pada sepatu keselamatan?",
+        question: "Apa yang perlu diperiksa pada sepatu keselamatan?",
         options: [
           "Kotak kemasannya",
           "Kondisi sol dan pelindung kaki",
@@ -90,8 +84,7 @@
       },
       {
         model: "vest",
-        question:
-          "Apa fungsi pita reflektif pada rompi?",
+        question: "Apa fungsi pita reflektif pada rompi?",
         options: [
           "Menyaring debu kerja",
           "Mencegah benturan kepala",
@@ -102,8 +95,7 @@
       },
       {
         model: "earmuffs",
-        question:
-          "Bagaimana agar ear muff bekerja dengan baik?",
+        question: "Bagaimana agar ear muff bekerja dengan baik?",
         options: [
           "Melepas bantalan telinga",
           "Menggunakan satu sisi saja",
@@ -116,8 +108,7 @@
 
     pp: [
       {
-        question:
-          "Apa fungsi utama Peraturan Perusahaan?",
+        question: "Apa fungsi utama Peraturan Perusahaan?",
         options: [
           "Mengatur hak dan kewajiban kerja",
           "Menentukan spesifikasi mesin",
@@ -127,8 +118,7 @@
         correct: 0
       },
       {
-        question:
-          "Jika berhalangan hadir, apa langkah yang tepat?",
+        question: "Jika berhalangan hadir, apa langkah yang tepat?",
         options: [
           "Meminta teman mengisi absensi",
           "Memberi kabar sesuai ketentuan",
@@ -138,8 +128,7 @@
         correct: 1
       },
       {
-        question:
-          "Jika ada kendala pekerjaan, karyawan sebaiknya?",
+        question: "Jika ada kendala pekerjaan, karyawan sebaiknya?",
         options: [
           "Menyembunyikan kendala",
           "Mengabaikan masalah",
@@ -169,11 +158,9 @@
   // 3. FUNGSI BANTUAN
   // ================================================
 
-  const $ = id =>
-    document.getElementById(id);
+  const $ = id => document.getElementById(id);
 
   const setVisible = (id, value) => {
-
     const element = $(id);
 
     if (element) {
@@ -185,7 +172,6 @@
   };
 
   const setText = (id, value) => {
-
     const element = $(id);
 
     if (element) {
@@ -205,10 +191,7 @@
 
     const target = $("imipTarget");
 
-    if (
-      !target ||
-      $("imipQuiz3d")
-    ) {
+    if (!target || $("imipQuiz3d")) {
       return;
     }
 
@@ -240,7 +223,7 @@
           loop: true;
           easing: easeInOutSine">
 
-        <!-- PAPAN HIJAU -->
+        <!-- PAPAN UTAMA HIJAU -->
         <a-box
           position="0 0 -0.036"
           width="1.53"
@@ -299,7 +282,7 @@
 
 
         <!-- =====================================
-             AREA MODEL APD KIRI
+             AREA MODEL APD DI KIRI
         ====================================== -->
 
         <a-box
@@ -317,7 +300,7 @@
           color="#86D101">
         </a-plane>
 
-        <!-- OBJEK APD GLB BERPUTAR -->
+        <!-- MODEL APD 3D REALISTIS -->
         <a-entity
           id="imipQuizAPDGroup"
           position="-0.355 0.215 0.222">
@@ -337,6 +320,7 @@
             </a-entity>
 
           </a-entity>
+
         </a-entity>
 
 
@@ -391,7 +375,7 @@
         </a-entity>
 
 
-        <!-- NAMA MODEL 3D -->
+        <!-- NAMA MODEL -->
         <a-text
           id="imipQuizObjectName"
           value="HELM KESELAMATAN"
@@ -404,7 +388,7 @@
 
 
         <!-- =====================================
-             AREA PERTANYAAN KANAN
+             PANEL PERTANYAAN KANAN
         ====================================== -->
 
         <a-plane
@@ -447,21 +431,16 @@
 
 
         <!-- =====================================
-             PILIHAN A, B, C, D
-             LANGSUNG DI PAPAN AR
+             PILIHAN A, B, C, D DI PAPAN AR
         ====================================== -->
 
         ${[0, 1, 2, 3].map(i => {
 
           const x =
-            (i % 2 === 0)
-              ? -0.355
-              : 0.355;
+            (i % 2 === 0) ? -0.355 : 0.355;
 
           const y =
-            (i < 2)
-              ? -0.295
-              : -0.515;
+            (i < 2) ? -0.295 : -0.515;
 
           return `
 
@@ -479,7 +458,7 @@
                 color="#ECF9E6">
               </a-box>
 
-              <!-- HURUF JAWABAN -->
+              <!-- HURUF A / B / C / D -->
               <a-text
                 id="imipChoiceLetter${i}"
                 value="${"ABCD"[i]}"
@@ -490,7 +469,7 @@
                 color="#058901">
               </a-text>
 
-              <!-- TEKS JAWABAN -->
+              <!-- TEKS PILIHAN -->
               <a-text
                 id="imipChoiceText${i}"
                 value="Jawaban"
@@ -503,7 +482,7 @@
                 color="#184C2B">
               </a-text>
 
-              <!-- AREA SENTUH LEBIH LUAS -->
+              <!-- AREA SENTUH -->
               <a-plane
                 id="imipChoiceHit${i}"
                 position="0 0 0.176"
@@ -632,16 +611,14 @@
 
 
   // ================================================
-  // 5. SISTEM SENTUH LANGSUNG PADA PAPAN AR
+  // 5. SISTEM SENTUH PADA PAPAN AR
   // ================================================
 
   function installARTouch() {
 
     const scene = $("arScene");
 
-    if (!scene) {
-      return;
-    }
+    if (!scene) return;
 
     function attach() {
 
@@ -649,12 +626,12 @@
 
       if (
         !canvas ||
-        canvas.dataset.imipQuizTouchV20
+        canvas.dataset.imipQuizTouchV21
       ) {
         return;
       }
 
-      canvas.dataset.imipQuizTouchV20 = "1";
+      canvas.dataset.imipQuizTouchV21 = "1";
 
       const raycaster =
         new AFRAME.THREE.Raycaster();
@@ -663,6 +640,7 @@
         new AFRAME.THREE.Vector2();
 
       const targets = [
+
         ...[0, 1, 2, 3].map(i => ({
           id: `imipChoiceHit${i}`,
           action: i
@@ -677,13 +655,11 @@
           id: "imipQuizNextHit",
           action: "next"
         }
+
       ];
 
 
-      // ======================================
-      // EVENT SENTUH HP / KLIK MOUSE
-      // ======================================
-
+      // SENTUHAN HP ATAU KLIK MOUSE
       canvas.addEventListener(
         "pointerup",
         (event) => {
@@ -726,9 +702,7 @@
             return;
           }
 
-          // Mengubah koordinat sentuhan HP
-          // menjadi koordinat raycaster 3D.
-
+          // Koordinat layar ke koordinat 3D
           point.x =
             ((event.clientX - rect.left) / rect.width)
             * 2 - 1;
@@ -737,10 +711,7 @@
             -((event.clientY - rect.top) / rect.height)
             * 2 + 1;
 
-
-          // Perbarui matriks posisi objek AR
-          // yang bergerak mengikuti logo IMIP.
-
+          // Perbarui posisi objek AR
           scene.object3D.updateMatrixWorld(true);
 
           scene.camera.updateMatrixWorld(true);
@@ -751,25 +722,21 @@
           );
 
 
-          // ==================================
-          // KUMPULKAN BIDANG SENTUH
-          // ==================================
-
+          // KUMPULKAN AREA SENTUH
           const meshes = [];
 
-          const actions =
-            new Map();
+          const actions = new Map();
 
           targets.forEach(item => {
 
-            const el = $(item.id);
+            const element = $(item.id);
 
             const mesh =
-              el?.getObject3D("mesh");
+              element?.getObject3D("mesh");
 
             if (
               !mesh ||
-              !el.object3D.visible
+              !element.object3D.visible
             ) {
               return;
             }
@@ -780,14 +747,10 @@
               mesh.uuid,
               item.action
             );
-
           });
 
 
-          // ==================================
-          // CEK BIDANG YANG DISENTUH
-          // ==================================
-
+          // CEK POSISI SENTUH
           const hits =
             raycaster.intersectObjects(
               meshes,
@@ -804,10 +767,7 @@
             );
 
 
-          // ==================================
           // JALANKAN AKSI
-          // ==================================
-
           if (Number.isInteger(action)) {
 
             answer(action);
@@ -829,8 +789,6 @@
       );
     }
 
-
-    // Jika kanvas sudah tersedia
     if (scene.canvas) {
 
       attach();
@@ -840,9 +798,7 @@
       scene.addEventListener(
         "renderstart",
         attach,
-        {
-          once: true
-        }
+        { once: true }
       );
 
     }
@@ -850,7 +806,7 @@
 
 
   // ================================================
-  // 6. MENAMPILKAN PERTANYAAN
+  // 6. MENAMPILKAN SOAL
   // ================================================
 
   function renderQuestion() {
@@ -865,10 +821,7 @@
       quiz.selected !== null;
 
 
-    // ======================================
     // JUDUL DAN NOMOR SOAL
-    // ======================================
-
     setText(
       "imipQuizHeading",
       quiz.category === "k3"
@@ -894,10 +847,7 @@
     );
 
 
-    // ======================================
-    // PERGANTIAN OBJEK 3D
-    // ======================================
-
+    // MODEL APD ATAU BUKU 3D
     const isK3 =
       quiz.category === "k3";
 
@@ -915,28 +865,21 @@
 
       const apd =
         (window.IMIP_K3_ITEMS || [])
-          .find(
-            x => x.type === item.model
-          );
+          .find(x => x.type === item.model);
 
       setText(
         "imipQuizObjectName",
-        apd
-          ? apd.name
-          : "OBJEK APD"
+        apd ? apd.name : "OBJEK APD"
       );
 
-      const model =
-        $("imipQuizAPD");
+      const model = $("imipQuizAPD");
 
       if (model) {
-
         model.setAttribute(
           "k3-apd-model",
           "type",
           item.model
         );
-
       }
 
     } else {
@@ -949,10 +892,7 @@
     }
 
 
-    // ======================================
     // EMPAT PILIHAN JAWABAN
-    // ======================================
-
     [0, 1, 2, 3].forEach(i => {
 
       setVisible(
@@ -970,7 +910,7 @@
         "ABCD"[i]
       );
 
-      // Pilihan yang ditekan disorot oranye
+      // Pilihan aktif berwarna oranye
       $("imipChoiceFace" + i).setAttribute(
         "color",
         quiz.selected === i
@@ -984,26 +924,19 @@
           ? "#AC5B00"
           : "#058901"
       );
-
     });
 
 
-    // ======================================
-    // STATUS JAWABAN
-    // ======================================
-
+    // STATUS PILIHAN
     setText(
       "imipQuizNotice",
       answered
-        ? `JAWABAN ${"ABCD"[quiz.selected]} TERSIMPAN`
+        ? `PILIHAN ${"ABCD"[quiz.selected]} - BISA DIUBAH`
         : "SENTUH SALAH SATU PILIHAN A - D"
     );
 
 
-    // ======================================
     // TOMBOL LANJUT
-    // ======================================
-
     setText(
       "imipQuizNextLabel",
       !answered
@@ -1023,16 +956,14 @@
 
 
   // ================================================
-  // 7. MEMILIH JAWABAN
+  // 7. MEMILIH DAN MENGUBAH JAWABAN
   // ================================================
 
   function answer(index) {
 
-    // Hanya boleh menjawab satu kali
-    if (
-      quiz.phase !== "question" ||
-      quiz.selected !== null
-    ) {
+    // Jawaban boleh diubah selama
+    // peserta belum menekan SOAL LANJUT.
+    if (quiz.phase !== "question") {
       return;
     }
 
@@ -1048,33 +979,35 @@
       return;
     }
 
-    // Simpan jawaban
-    quiz.selected = index;
-
-    // Tambahkan skor hanya satu kali
-    if (index === item.correct) {
-      quiz.score++;
+    // Jika menekan jawaban yang sama,
+    // tidak perlu memperbarui tampilan.
+    if (quiz.selected === index) {
+      return;
     }
+
+    // Simpan pilihan terbaru.
+    // Nilai belum dihitung di tahap ini.
+    quiz.selected = index;
 
     renderQuestion();
   }
 
 
   // ================================================
-  // 8. LANJUT SOAL / ULANGI KUIS
+  // 8. SOAL LANJUT / ULANGI
   // ================================================
 
   function next() {
 
-    // Pada hasil, tombol digunakan
-    // untuk mengulangi kuis.
-
+    // Jika sedang melihat hasil,
+    // tombol digunakan untuk mengulangi.
     if (quiz.phase === "result") {
+
       start(quiz.category);
       return;
     }
 
-    // Tidak boleh lanjut tanpa menjawab
+    // Harus memilih jawaban dahulu.
     if (
       quiz.phase !== "question" ||
       quiz.selected === null
@@ -1082,6 +1015,19 @@
       return;
     }
 
+    // Nilai dihitung hanya ketika
+    // peserta menekan SOAL LANJUT.
+    const currentQuestion =
+      DATA[quiz.category][quiz.index];
+
+    // Hanya pilihan terakhir yang dinilai.
+    if (
+      quiz.selected === currentQuestion.correct
+    ) {
+      quiz.score++;
+    }
+
+    // Masih ada soal berikutnya?
     if (
       quiz.index <
       DATA[quiz.category].length - 1
@@ -1102,7 +1048,7 @@
 
 
   // ================================================
-  // 9. MENAMPILKAN HASIL KUIS
+  // 9. HASIL LATIHAN
   // ================================================
 
   function showResult() {
@@ -1143,7 +1089,7 @@
         : "HASIL KUIS PP"
     );
 
-    // Sembunyikan jawaban A-D
+    // Sembunyikan kartu jawaban
     [0, 1, 2, 3].forEach(i => {
 
       setVisible(
@@ -1155,7 +1101,7 @@
 
     setText(
       "imipQuizNotice",
-      `BENAR ${quiz.score}  |  SALAH ${total - quiz.score}`
+      `BENAR ${quiz.score} | SALAH ${total - quiz.score}`
     );
 
     setText(
@@ -1199,7 +1145,7 @@
     quiz.phase = "question";
 
 
-    // Sinkronkan dengan aplikasi utama
+    // Sinkron dengan aplikasi utama
     state.screen = "quiz3d";
 
     state.category = category;
@@ -1211,10 +1157,7 @@
     state.score = 0;
 
 
-    // ======================================
-    // SEMBUNYIKAN HALAMAN LAIN
-    // ======================================
-
+    // Sembunyikan tampilan AR lainnya
     [
       "welcome3d",
       "menu3d",
@@ -1223,10 +1166,7 @@
       "quiz3d"
     ].forEach(id => {
 
-      setVisible(
-        id,
-        false
-      );
+      setVisible(id, false);
 
     });
 
@@ -1236,7 +1176,7 @@
       true
     );
 
-    // Sembunyikan kontrol kuis versi lama
+    // Sembunyikan panel lama
     [
       "quizControls",
       "imipQuizOverlay",
@@ -1275,13 +1215,11 @@
       false
     );
 
-    // Kembali menggunakan menu asli app.js
+    // Kembali ke menu utama asli
     if (
       typeof goHome === "function"
     ) {
-
       goHome();
-
     }
   }
 
@@ -1297,12 +1235,12 @@
     installARTouch();
 
     console.log(
-      "IMIP QUIZ V20: Jawaban A-D tersedia langsung di papan AR"
+      "IMIP QUIZ V21: Pilihan A-D bisa diubah sebelum lanjut"
     );
   }
 
 
-  // Dipanggil dari app.js
+  // Dipanggil oleh app.js
   window.IMIPQuiz3D = {
     start,
     exit
