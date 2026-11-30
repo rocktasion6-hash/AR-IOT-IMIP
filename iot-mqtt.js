@@ -1,71 +1,78 @@
 
 "use strict";
 
-// ==================================================
-// IMIP QUIZ - INTEGRASI IOT CONVEYOR V1
-// WOKWI ESP32 -> MQTT -> WEBAR
-// ==================================================
+// =============================================================
+// IMIP QUIZ - IoT Conveyor V3
+// Wokwi ESP32 -> MQTT EMQX -> WebAR IMIP
+// Format JSON sesuai sketch.ino
+// =============================================================
 
 (function () {
 
-  if (window.IMIPIoT) return;
+  if (
+    window.IMIPIoT &&
+    window.IMIPIoT.version === "3"
+  ) {
+    return;
+  }
 
-  // ==============================================
+
+  // ===========================================================
   // 1. KONFIGURASI MQTT
-  // ==============================================
+  // ===========================================================
 
-  const BROKER =
-    "wss://broker.emqx.io:8084/mqtt";
+  const CONFIG = {
 
-  const TOPIC =
-    "industri-ar/demo-4827/conveyor01/telemetry";
+    broker:
+      "wss://broker.emqx.io:8084/mqtt",
 
-  const STALE_MS = 10000;
+    topic:
+      "industri-ar/demo-4827/conveyor01/telemetry",
+
+    staleMs: 12000
+  };
+
 
   const $ = id =>
     document.getElementById(id);
 
-  const iot = {
+
+  // ===========================================================
+  // 2. STATUS KONEKSI DAN DATA SENSOR
+  // ===========================================================
+
+  const connection = {
+
     connected: false,
+
     subscribed: false,
+
     lastReceivedAt: 0,
-    raw: "",
+
     data: null,
+
+    raw: "",
+
     error: ""
   };
 
+
   let client = null;
+
   let panel = null;
-  let modelLabel = null;
-  let originalLabel = null;
-  let wasConveyor = false;
+
+  let boardLabel = null;
+
+  let previousLabel = null;
+
+  let previousColor = null;
+
+  let labelChanged = false;
 
 
-  // ==============================================
-  // 2. FORMAT ANGKA
-  // ==============================================
-
-  function numberText(value, digits = 1) {
-
-    if (
-      value === null ||
-      value === undefined ||
-      value === ""
-    ) {
-      return "—";
-    }
-
-    const n = Number(value);
-
-    return Number.isFinite(n)
-      ? n.toFixed(digits)
-      : "—";
-  }
-
-
-  // ==============================================
-  // 3. MEMBACA FORMAT JSON WOKWI
-  // ==============================================
+  // ===========================================================
+  // 3. MEMBACA JSON DARI ESP32 WOKWI
+  // ===========================================================
 
   function parseTelemetry(payload) {
 
@@ -77,319 +84,457 @@
       return null;
     }
 
-    // Mendukung JSON biasa dan JSON
-    // yang dibungkus object "data".
-    const nested = [
-      payload.data,
-      payload.telemetry,
-      payload.sensor,
-      payload.sensors
-    ].find(
-      value =>
-        value &&
-        typeof value === "object" &&
-        !Array.isArray(value)
-    );
 
-    const source = nested
-      ? { ...payload, ...nested }
-      : payload;
+    // Format asli ESP32:
+    //
+    // {
+    //   "machine": "conveyor01",
+    //   "rpm": 63,
+    //   "temperature": 39.7,
+    //   "sensor_temperature": 38.0,
+    //   "temperature_source": "SIMULATED",
+    //   "status": "RUNNING",
+    //   "temp_status": "NORMAL"
+    // }
 
-    // Samakan penulisan key agar:
-    // suhu_motor dan suhuMotor bisa terbaca.
-    const keys = new Map(
-      Object.entries(source).map(
-        ([key, value]) => [
-          key.toLowerCase().replace(
-            /[^a-z0-9]/g,
-            ""
-          ),
-          value
-        ]
-      )
-    );
 
-    function pick(...names) {
+    const source =
+      payload.data &&
+      typeof payload.data === "object"
+        ? {
+            ...payload,
+            ...payload.data
+          }
+        : payload;
 
-      for (const name of names) {
-
-        const key = name
-          .toLowerCase()
-          .replace(/[^a-z0-9]/g, "");
-
-        if (keys.has(key)) {
-          return keys.get(key);
-        }
-      }
-
-      return null;
-    }
 
     return {
-      rpm: pick(
-        "rpm",
-        "motor_rpm",
-        "rpm_motor",
-        "speed_rpm",
-        "kecepatan_rpm"
-      ),
 
-      sensorTemp: pick(
-        "suhu_ds18b20",
-        "suhu_ds18b20_c",
-        "suhu_sensor",
-        "temp_ds18b20",
-        "temp_ds18b20_c",
-        "sensor_temp",
-        "temperature",
-        "temp_c",
-        "suhu"
-      ),
+      machine:
+        source.machine ?? "conveyor01",
 
-      motorTemp: pick(
-        "suhu_motor",
-        "suhu_motor_c",
-        "motor_temp",
-        "temp_motor",
-        "temp_motor_c",
-        "motor_temperature",
-        "motor_temp_c"
-      ),
 
-      motorStatus: pick(
-        "motor_status",
-        "status_motor",
-        "motor_state",
-        "running",
-        "motor_running",
-        "motor_on",
-        "switch"
-      ),
+      // RPM dari potensiometer.
+      rpm:
+        source.rpm ?? null,
 
-      condition: pick(
-        "status",
-        "condition",
-        "kondisi",
-        "alarm",
-        "warning",
-        "level"
-      )
+
+      // Suhu aktual sensor DS18B20.
+      sensorTemp:
+        source.sensor_temperature ??
+        source.suhu_ds18b20 ??
+        null,
+
+
+      // Suhu motor simulasi otomatis.
+      motorTemp:
+        source.temperature ??
+        source.suhu_motor ??
+        null,
+
+
+      // RUNNING / STOPPED.
+      motorStatus:
+        source.status ??
+        source.motor_status ??
+        null,
+
+
+      // NORMAL / WARNING.
+      condition:
+        source.temp_status ??
+        source.condition ??
+        null,
+
+
+      // Sumber suhu motor.
+      temperatureSource:
+        source.temperature_source ??
+        null
+
     };
   }
 
 
-  // ==============================================
-  // 4. MEMBUAT TAMPILAN MONITOR IOT
-  // ==============================================
+  // ===========================================================
+  // 4. FORMAT ANGKA
+  // ===========================================================
 
-  function createMonitor() {
+  function numberText(
+    value,
+    digits = 1
+  ) {
+
+    if (
+      value === null ||
+      value === undefined ||
+      value === ""
+    ) {
+      return "—";
+    }
+
+
+    const number = Number(value);
+
+
+    return Number.isFinite(number)
+      ? number.toFixed(digits)
+      : "—";
+  }
+
+
+  // ===========================================================
+  // 5. MEMBUAT PANEL MONITOR IOT
+  // ===========================================================
+
+  function buildPanel() {
+
+    if ($("imipIotMonitor")) {
+
+      panel = $("imipIotMonitor");
+
+      return;
+    }
+
+
+    // =========================================
+    // STYLE MONITOR
+    // =========================================
 
     const style =
       document.createElement("style");
 
+
+    style.id = "imip-iot-style-v3";
+
+
     style.textContent = `
 
       #imipIotMonitor {
+
         position: fixed;
-        z-index: 10015;
 
         top: calc(
-          75px + env(safe-area-inset-top, 0px)
+          72px + env(safe-area-inset-top, 0px)
         );
 
         right: 10px;
 
         width: min(
-          265px,
+          268px,
           calc(100vw - 20px)
         );
 
-        box-sizing: border-box;
-        padding: 11px 12px;
+        z-index: 10015;
 
-        background: rgba(253,253,252,.96);
+        padding: 12px;
+
+        box-sizing: border-box;
+
+        background: rgba(
+          253, 253, 252, .96
+        );
+
+        color: #2c4a3e;
 
         border: 2px solid #3b6649;
+
         border-radius: 14px;
 
-        color: #234331;
-
-        font-family: Arial, sans-serif;
-        font-size: 13px;
-
         box-shadow:
-          0 7px 24px rgba(0,0,0,.17);
+          0 8px 24px rgba(0,0,0,.16);
+
+        font: 13px/1.4 Arial, sans-serif;
       }
 
+
       #imipIotMonitor[hidden] {
+
         display: none !important;
       }
 
+
       #imipIotMonitor * {
+
         box-sizing: border-box;
       }
 
-      #imipIotMonitor .iot-title {
+
+      #imipIotMonitor .iot-head {
+
         display: flex;
+
         align-items: center;
+
         justify-content: space-between;
+
         gap: 8px;
 
-        color: #2c4a3e;
         font-weight: 800;
-        margin-bottom: 6px;
+
+        margin-bottom: 5px;
       }
+
 
       #imipIotMonitor .iot-dot {
+
         width: 10px;
+
         height: 10px;
+
+        flex-shrink: 0;
+
         border-radius: 50%;
 
-        background: #c4a93e;
+        background: #d9a52b;
       }
+
 
       #imipIotMonitor .iot-dot.live {
-        background: #2b985c;
+
+        background: #29965c;
       }
+
 
       #imipIotMonitor .iot-dot.offline {
-        background: #ca5549;
+
+        background: #c4534b;
       }
 
-      #imipIotMonitor .iot-status {
+
+      #imipIotMonitor .iot-connection {
+
         font-size: 11px;
-        color: #496453;
-        margin-bottom: 8px;
+
+        color: #506b58;
+
+        margin-bottom: 9px;
       }
+
 
       #imipIotMonitor .iot-grid {
+
         display: grid;
+
         grid-template-columns: 1fr 1fr;
-        gap: 6px;
+
+        gap: 7px;
       }
+
 
       #imipIotMonitor .iot-card {
-        background: #eaf3e8;
-        border-radius: 8px;
-        padding: 7px;
+
         min-width: 0;
+
+        background: #eaf3e8;
+
+        border-radius: 9px;
+
+        padding: 8px;
       }
+
 
       #imipIotMonitor .iot-card small {
+
         display: block;
+
+        color: #587260;
+
         font-size: 10px;
-        color: #506d56;
       }
+
 
       #imipIotMonitor .iot-card strong {
+
         display: block;
-        font-size: 15px;
+
         overflow-wrap: anywhere;
+
+        font-size: 15px;
+
+        margin-top: 2px;
       }
 
+
+      #imipIotMonitor .iot-condition {
+
+        margin: 9px 0 0;
+
+        font-weight: 700;
+      }
+
+
+      #imipIotMonitor .iot-condition.warning {
+
+        color: #b35c00;
+      }
+
+
       #imipIotMonitor details {
+
         margin-top: 8px;
       }
 
+
       #imipIotMonitor summary {
+
         cursor: pointer;
+
         font-weight: 600;
-        color: #2c4a3e;
       }
+
 
       #imipIotMonitor pre {
+
         white-space: pre-wrap;
+
         overflow-wrap: anywhere;
 
-        max-height: 100px;
+        max-height: 120px;
+
         overflow: auto;
 
-        padding: 6px;
-        background: #f3f5f1;
+        background: #f2f5ef;
 
-        border-radius: 6px;
+        border-radius: 7px;
+
+        padding: 7px;
+
         font-size: 10px;
       }
+
     `;
 
+
     document.head.appendChild(style);
+
+
+    // =========================================
+    // HTML MONITOR
+    // =========================================
 
     panel =
       document.createElement("section");
 
+
     panel.id = "imipIotMonitor";
+
 
     panel.hidden = true;
 
+
+    panel.setAttribute(
+      "aria-label",
+      "Monitor IoT Conveyor"
+    );
+
+
     panel.innerHTML = `
 
-      <div class="iot-title">
-        <span>MONITOR IOT CONVEYOR</span>
+      <div class="iot-head">
+
+        <span>
+          MONITOR IOT CONVEYOR
+        </span>
+
         <span
           class="iot-dot offline"
           id="iotDot">
         </span>
+
       </div>
+
 
       <div
-        class="iot-status"
-        id="iotConnection">
+        id="iotConnection"
+        class="iot-connection">
 
-        Menghubungkan MQTT...
+        Menyiapkan koneksi...
 
       </div>
+
 
       <div class="iot-grid">
 
         <div class="iot-card">
+
           <small>RPM</small>
-          <strong id="iotRpm">—</strong>
+
+          <strong id="iotRpm">
+            —
+          </strong>
+
         </div>
 
+
         <div class="iot-card">
+
           <small>Suhu DS18B20</small>
-          <strong id="iotSensorTemp">—</strong>
+
+          <strong id="iotSensorTemp">
+            —
+          </strong>
+
         </div>
 
+
         <div class="iot-card">
+
           <small>Suhu Motor</small>
-          <strong id="iotMotorTemp">—</strong>
+
+          <strong id="iotMotorTemp">
+            —
+          </strong>
+
         </div>
 
+
         <div class="iot-card">
+
           <small>Status Motor</small>
-          <strong id="iotMotorStatus">—</strong>
+
+          <strong id="iotMotorStatus">
+            —
+          </strong>
+
         </div>
 
       </div>
 
-      <p
-        class="iot-status"
-        id="iotCondition"
-        style="margin-top:8px">
 
-        Kondisi: —
+      <p
+        class="iot-condition"
+        id="iotCondition">
+
+        Status suhu: —
 
       </p>
 
+
       <details>
-        <summary>Lihat data MQTT</summary>
+
+        <summary>
+          Lihat data MQTT asli
+        </summary>
 
         <pre id="iotRaw">
 Belum ada pesan.
         </pre>
+
       </details>
+
     `;
+
 
     document.body.appendChild(panel);
   }
 
 
-  // ==============================================
-  // 5. CEK HALAMAN CONVEYOR
-  // ==============================================
+  // ===========================================================
+  // 6. CEK APAKAH CONVEYOR SEDANG DIBUKA
+  // ===========================================================
 
-  function isConveyorActive() {
+  function isConveyorOpen() {
 
     if (
       typeof state === "undefined" ||
@@ -398,454 +543,724 @@ Belum ada pesan.
       return false;
     }
 
-    const title =
-      $("alatTitle")?.getAttribute("value");
 
-    return (
-      String(title || "")
-        .trim()
-        .toUpperCase() === "CONVEYOR"
-    );
+    const name = String(
+      $("alatTitle")
+        ?.getAttribute("value") || ""
+    )
+      .trim()
+      .toUpperCase();
+
+
+    // Monitor hanya untuk alat kedua.
+    return name === "CONVEYOR";
   }
 
 
-  // ==============================================
-  // 6. TEKS IOT LANGSUNG DI PAPAN AR
-  // ==============================================
+  // ===========================================================
+  // 7. CARI LABEL PADA PAPAN AR
+  // ===========================================================
 
-  function findBoardLabel() {
+  function getBoardLabel() {
 
     if (
-      modelLabel &&
-      modelLabel.isConnected
+      boardLabel &&
+      boardLabel.isConnected
     ) {
-      return;
+      return boardLabel;
     }
+
 
     const board =
       $("imipAlatBoard");
 
+
     if (!board) {
-      return;
+      return null;
     }
 
-    const labels = [
+
+    boardLabel = [
       ...board.querySelectorAll("a-text")
-    ];
+    ].find(
 
-    modelLabel =
-      labels.find(
-        el =>
-          el.getAttribute("value") ===
-          "OBJEK BERPUTAR OTOMATIS"
-      ) || null;
+      element =>
+        element.getAttribute("value") ===
+        "OBJEK BERPUTAR OTOMATIS"
 
-    if (
-      modelLabel &&
-      originalLabel === null
-    ) {
-      originalLabel =
-        modelLabel.getAttribute("value");
+    ) || null;
+
+
+    if (boardLabel) {
+
+      previousLabel =
+        boardLabel.getAttribute("value");
+
+      previousColor =
+        boardLabel.getAttribute("color");
     }
+
+
+    return boardLabel;
   }
 
 
-  // ==============================================
-  // 7. MEMPERBARUI TAMPILAN REALTIME
-  // ==============================================
+  // ===========================================================
+  // 8. UPDATE INFORMASI IOT DI PAPAN AR
+  // ===========================================================
 
-  function updateMonitor() {
+  function updateBoardLabel(
+    isOpen,
+    live
+  ) {
+
+    const label =
+      getBoardLabel();
+
+
+    if (!label) {
+      return;
+    }
+
+
+    // =========================================
+    // KEMBALIKAN LABEL SAAT PINDAH ALAT
+    // =========================================
+
+    if (!isOpen) {
+
+      if (labelChanged) {
+
+        label.setAttribute(
+          "value",
+          previousLabel ||
+          "OBJEK BERPUTAR OTOMATIS"
+        );
+
+
+        if (previousColor !== null) {
+
+          label.setAttribute(
+            "color",
+            previousColor
+          );
+        }
+
+
+        labelChanged = false;
+      }
+
+
+      return;
+    }
+
+
+    // =========================================
+    // TAMPILKAN INFORMASI IOT
+    // =========================================
+
+    labelChanged = true;
+
+
+    const data =
+      connection.data;
+
+
+    const rpm =
+      numberText(data?.rpm, 0);
+
+
+    const temperature =
+      numberText(data?.motorTemp, 1);
+
+
+    label.setAttribute(
+      "value",
+
+      live
+        ? `IOT LIVE: ${rpm} RPM | ${temperature} C`
+        : "IOT: MENUNGGU DATA"
+    );
+
+
+    label.setAttribute(
+      "color",
+      live ? "#058901" : "#A85C00"
+    );
+  }
+
+
+  // ===========================================================
+  // 9. MEMPERBARUI MONITOR SECARA REALTIME
+  // ===========================================================
+
+  function renderMonitor() {
 
     if (!panel) {
       return;
     }
 
-    const visible =
-      isConveyorActive();
 
-    panel.hidden = !visible;
-
-    findBoardLabel();
+    const open =
+      isConveyorOpen();
 
 
-    // Sembunyikan monitor di alat lainnya.
-    if (!visible) {
+    panel.hidden = !open;
 
-      if (
-        wasConveyor &&
-        modelLabel?.isConnected
-      ) {
-        modelLabel.setAttribute(
-          "value",
-          originalLabel ||
-          "OBJEK BERPUTAR OTOMATIS"
-        );
 
-        modelLabel.setAttribute(
-          "color",
-          "#43774B"
-        );
-      }
+    // =========================================
+    // CEK KESEGARAN DATA
+    // =========================================
 
-      wasConveyor = false;
+    const fresh =
+      connection.lastReceivedAt > 0 &&
+      Date.now() - connection.lastReceivedAt <
+      CONFIG.staleMs;
+
+
+    const live =
+      connection.connected &&
+      connection.subscribed &&
+      fresh;
+
+
+    updateBoardLabel(
+      open,
+      live
+    );
+
+
+    if (!open) {
       return;
     }
 
-    wasConveyor = true;
 
+    // =========================================
+    // STATUS KONEKSI
+    // =========================================
 
-    // ========================================
-    // PERIKSA APAKAH DATA MASIH BARU
-    // ========================================
-
-    const recent =
-      iot.lastReceivedAt > 0 &&
-      Date.now() - iot.lastReceivedAt
-        < STALE_MS;
-
-    const live =
-      iot.connected &&
-      iot.subscribed &&
-      recent;
-
-
-    let connectionText =
+    let statusText =
       "Menghubungkan ke MQTT...";
 
-    if (!iot.connected) {
 
-      connectionText =
-        iot.error ||
-        "Broker MQTT terputus.";
+    if (!connection.connected) {
 
-    } else if (!iot.subscribed) {
+      statusText =
+        connection.error ||
+        "Broker MQTT belum terhubung.";
 
-      connectionText =
-        "Menunggu subscribe topic...";
+    } else if (!connection.subscribed) {
 
-    } else if (!iot.lastReceivedAt) {
+      statusText =
+        "Terhubung; sedang subscribe topic...";
 
-      connectionText =
-        "Terhubung; menunggu data Wokwi...";
+    } else if (!connection.lastReceivedAt) {
 
-    } else if (!recent) {
+      statusText =
+        "Terhubung; menunggu data dari Wokwi...";
 
-      connectionText =
-        "Data tidak baru. Periksa Wokwi.";
+    } else if (!fresh) {
+
+      statusText =
+        "Data terakhir sudah lama. Periksa Wokwi.";
 
     } else {
 
-      connectionText =
-        "LIVE — telemetry MQTT diterima";
+      statusText =
+        "LIVE - data dari Wokwi diterima";
     }
 
 
-    // ========================================
-    // STATUS KONEKSI
-    // ========================================
-
     $("iotConnection").textContent =
-      connectionText;
+      statusText;
+
 
     $("iotDot").className =
       "iot-dot " +
       (
         live
           ? "live"
-          : iot.connected
+          : connection.connected
             ? ""
             : "offline"
       );
 
 
-    // ========================================
+    // =========================================
     // DATA SENSOR
-    // ========================================
+    // =========================================
 
-    const data = iot.data;
+    const data =
+      connection.data;
 
+
+    // RPM
     $("iotRpm").textContent =
-      data
-        ? numberText(data.rpm, 0)
-        : "—";
+      numberText(
+        data?.rpm,
+        0
+      );
 
+
+    // SUHU DS18B20
     $("iotSensorTemp").textContent =
-      data && data.sensorTemp != null
-        ? numberText(data.sensorTemp) + " °C"
-        : "—";
+      data?.sensorTemp == null
+        ? "—"
+        : numberText(
+            data.sensorTemp,
+            1
+          ) + " °C";
 
+
+    // SUHU MOTOR
     $("iotMotorTemp").textContent =
-      data && data.motorTemp != null
-        ? numberText(data.motorTemp) + " °C"
-        : "—";
+      data?.motorTemp == null
+        ? "—"
+        : numberText(
+            data.motorTemp,
+            1
+          ) + " °C";
 
+
+    // STATUS MOTOR
     $("iotMotorStatus").textContent =
-      data?.motorStatus != null
-        ? String(data.motorStatus)
-        : "—";
+      data?.motorStatus == null
+        ? "—"
+        : String(data.motorStatus);
 
-    $("iotCondition").textContent =
-      "Kondisi: " +
+
+    // =========================================
+    // STATUS SUHU NORMAL / WARNING
+    // =========================================
+
+    const condition =
+      data?.condition == null
+        ? "—"
+        : String(data.condition);
+
+
+    const indicator =
+      $("iotCondition");
+
+
+    indicator.textContent =
+      "Status suhu: " + condition;
+
+
+    indicator.className =
+      "iot-condition" +
       (
-        data?.condition != null
-          ? String(data.condition)
-          : "—"
+        condition.toUpperCase() === "WARNING"
+          ? " warning"
+          : ""
       );
 
 
-    // Tampilkan pesan asli untuk debugging.
+    // =========================================
+    // TAMPILKAN JSON ASLI UNTUK DEBUGGING
+    // =========================================
+
     $("iotRaw").textContent =
-      iot.raw || "Belum ada pesan.";
-
-
-    // ========================================
-    // UPDATE TEKS PADA PAPAN AR
-    // ========================================
-
-    if (modelLabel?.isConnected) {
-
-      const rpm =
-        data?.rpm != null
-          ? numberText(data.rpm, 0)
-          : "—";
-
-      const suhu =
-        data?.motorTemp != null
-          ? numberText(data.motorTemp)
-          : "—";
-
-      modelLabel.setAttribute(
-        "value",
-        live
-          ? `IOT LIVE: ${rpm} RPM / ${suhu} C`
-          : "IOT: MENUNGGU DATA"
-      );
-
-      modelLabel.setAttribute(
-        "color",
-        live ? "#058901" : "#A85C00"
-      );
-    }
+      connection.raw ||
+      "Belum ada pesan.";
   }
 
 
-  // ==============================================
-  // 8. MENGHUBUNGKAN DENGAN BROKER MQTT
-  // ==============================================
+  // ===========================================================
+  // 10. MENGHUBUNGKAN MQTT
+  // ===========================================================
 
   function connectMQTT() {
 
-    if (!window.mqtt?.connect) {
+    // =========================================
+    // PERIKSA LIBRARY MQTT.JS
+    // =========================================
 
-      iot.error =
-        "Library MQTT.js belum dimuat.";
+    if (
+      !window.mqtt ||
+      typeof window.mqtt.connect !== "function"
+    ) {
+
+      connection.error =
+        "Library MQTT.js tidak ditemukan. " +
+        "Periksa index.html.";
+
 
       console.error(
         "IMIP IoT:",
-        iot.error
+        connection.error
       );
 
-      updateMonitor();
+
+      renderMonitor();
+
       return;
     }
 
 
-    // ID unik untuk setiap browser HP.
+    // =========================================
+    // CLIENT ID UNIK
+    // =========================================
+
     const clientId =
       "imip-ar-" +
+      Date.now().toString(16) +
+      "-" +
       Math.random()
         .toString(16)
-        .slice(2, 11);
+        .slice(2, 8);
 
 
-    client = mqtt.connect(
-      BROKER,
-      {
-        clientId,
-        clean: true,
-        reconnectPeriod: 3000,
-        connectTimeout: 15000,
-        keepalive: 30
+    // =========================================
+    // BUAT KONEKSI MQTT
+    // =========================================
+
+    try {
+
+      client = window.mqtt.connect(
+        CONFIG.broker,
+
+        {
+          clientId,
+
+          clean: true,
+
+          keepalive: 30,
+
+          connectTimeout: 15000,
+
+          reconnectPeriod: 3000,
+
+          protocolVersion: 4
+        }
+      );
+
+    } catch (error) {
+
+      connection.error =
+        "Gagal membuat koneksi: " +
+        error.message;
+
+
+      console.error(
+        "IMIP IoT:",
+        error
+      );
+
+
+      renderMonitor();
+
+      return;
+    }
+
+
+    // =================================================
+    // MQTT BERHASIL TERHUBUNG
+    // =================================================
+
+    client.on(
+      "connect",
+      () => {
+
+        connection.connected = true;
+
+        connection.subscribed = false;
+
+        connection.error = "";
+
+
+        console.log(
+          "IMIP IoT: broker terhubung"
+        );
+
+
+        // =========================================
+        // SUBSCRIBE TOPIC CONVEYOR
+        // =========================================
+
+        client.subscribe(
+
+          CONFIG.topic,
+
+          {
+            qos: 0
+          },
+
+          (error, granted) => {
+
+            const refused =
+              Array.isArray(granted) &&
+              granted.some(
+                item => item.qos === 128
+              );
+
+
+            connection.subscribed =
+              !error && !refused;
+
+
+            if (error || refused) {
+
+              connection.error =
+                error?.message ||
+                "Topic ditolak broker.";
+
+
+              console.error(
+                "IMIP IoT: subscribe gagal",
+                connection.error
+              );
+
+            } else {
+
+              console.log(
+                "IMIP IoT: subscribe berhasil",
+                CONFIG.topic
+              );
+            }
+
+
+            renderMonitor();
+          }
+        );
+
+
+        renderMonitor();
       }
     );
 
 
-    // ========================================
-    // BERHASIL TERHUBUNG
-    // ========================================
-
-    client.on("connect", () => {
-
-      iot.connected = true;
-      iot.subscribed = false;
-      iot.error = "";
-
-
-      // Subscribe topic conveyor.
-      client.subscribe(
-        TOPIC,
-        { qos: 0 },
-        error => {
-
-          iot.subscribed = !error;
-
-          if (error) {
-            iot.error = error.message;
-          }
-
-          updateMonitor();
-
-          console.log(
-            "IMIP IoT: subscribe",
-            TOPIC,
-            error ? "GAGAL" : "BERHASIL"
-          );
-        }
-      );
-
-      updateMonitor();
-    });
-
-
-    // ========================================
-    // DATA DARI WOKWI / MQTTX
-    // ========================================
+    // =================================================
+    // PESAN JSON DARI WOKWI
+    // =================================================
 
     client.on(
       "message",
-      (topic, message) => {
+      (topic, bytes) => {
 
-        if (topic !== TOPIC) {
+        if (
+          topic !== CONFIG.topic
+        ) {
           return;
         }
 
+
         const raw =
-          message.toString();
+          bytes.toString();
 
-        iot.raw =
-          raw.slice(0, 1500);
 
-        iot.lastReceivedAt =
-          Date.now();
+        connection.raw =
+          raw.slice(0, 2000);
 
 
         try {
 
-          iot.data =
+          const result =
             parseTelemetry(
               JSON.parse(raw)
             );
 
+
+          if (!result) {
+
+            throw new Error(
+              "JSON bukan object telemetry"
+            );
+          }
+
+
+          // SIMPAN DATA TERBARU
+          connection.data =
+            result;
+
+
+          connection.lastReceivedAt =
+            Date.now();
+
+
+          connection.error = "";
+
+
+          console.log(
+            "IMIP IoT: data diterima",
+            result
+          );
+
         } catch (error) {
 
-          iot.data = null;
-
           console.warn(
-            "IMIP IoT: pesan belum berupa JSON.",
-            raw
+            "IMIP IoT: format pesan tidak sesuai",
+            raw,
+            error
           );
+
+
+          connection.error =
+            "Pesan masuk, tetapi format JSON " +
+            "tidak sesuai.";
         }
 
 
-        updateMonitor();
-
-        console.log(
-          "IMIP IoT: telemetry diterima:",
-          raw
-        );
+        renderMonitor();
       }
     );
 
 
-    // ========================================
-    // MENGHUBUNGKAN ULANG
-    // ========================================
+    // =================================================
+    // MQTT MENGHUBUNGKAN ULANG
+    // =================================================
 
-    client.on("reconnect", () => {
+    client.on(
+      "reconnect",
+      () => {
 
-      iot.connected = false;
-      iot.subscribed = false;
+        connection.connected = false;
 
-      updateMonitor();
-    });
+        connection.subscribed = false;
 
-
-    // ========================================
-    // KONEKSI TERPUTUS
-    // ========================================
-
-    client.on("close", () => {
-
-      iot.connected = false;
-      iot.subscribed = false;
-
-      updateMonitor();
-    });
+        renderMonitor();
+      }
+    );
 
 
-    // ========================================
+    // =================================================
+    // MQTT OFFLINE
+    // =================================================
+
+    client.on(
+      "offline",
+      () => {
+
+        connection.connected = false;
+
+        connection.subscribed = false;
+
+        renderMonitor();
+      }
+    );
+
+
+    // =================================================
+    // MQTT TERPUTUS
+    // =================================================
+
+    client.on(
+      "close",
+      () => {
+
+        connection.connected = false;
+
+        connection.subscribed = false;
+
+        renderMonitor();
+      }
+    );
+
+
+    // =================================================
     // ERROR MQTT
-    // ========================================
+    // =================================================
 
-    client.on("error", error => {
+    client.on(
+      "error",
+      error => {
 
-      iot.error =
-        error.message || String(error);
+        connection.error =
+          "MQTT error: " +
+          (
+            error.message ||
+            String(error)
+          );
 
-      console.warn(
-        "IMIP IoT:",
-        iot.error
-      );
 
-      updateMonitor();
-    });
+        console.warn(
+          "IMIP IoT:",
+          error
+        );
+
+
+        renderMonitor();
+      }
+    );
   }
 
 
-  // ==============================================
-  // 9. INISIALISASI
-  // ==============================================
+  // ===========================================================
+  // 11. INISIALISASI SISTEM IOT
+  // ===========================================================
 
   function setup() {
 
-    createMonitor();
+    buildPanel();
 
+
+    // Hubungkan browser ke broker MQTT.
     connectMQTT();
 
-    // Ikuti perpindahan objek
-    // Excavator -> Conveyor -> Loader.
+
+    // Cek kondisi monitor setiap 600 ms.
     setInterval(
-      updateMonitor,
+      renderMonitor,
       600
     );
 
+
+    renderMonitor();
+
+
     console.log(
-      "IMIP IoT: monitor conveyor siap."
+      "IMIP IoT V3 siap. Topic:",
+      CONFIG.topic
     );
   }
 
 
-  // ==============================================
-  // 10. AKSES DEBUGGING
-  // ==============================================
+  // ===========================================================
+  // 12. AKSES DEBUGGING
+  // ===========================================================
 
   window.IMIPIoT = {
-    topic: TOPIC,
-    broker: BROKER,
+
+    version: "3",
+
+    broker:
+      CONFIG.broker,
+
+    topic:
+      CONFIG.topic,
+
+    parseTelemetry,
+
 
     get connected() {
-      return iot.connected;
+
+      return connection.connected;
     },
+
+
+    get subscribed() {
+
+      return connection.subscribed;
+    },
+
 
     get lastTelemetry() {
-      return iot.data;
+
+      return connection.data;
     },
 
+
     get raw() {
-      return iot.raw;
+
+      return connection.raw;
     }
+
   };
 
+
+  // ===========================================================
+  // 13. JALANKAN SISTEM
+  // ===========================================================
 
   if (
     document.readyState === "loading"
@@ -853,7 +1268,8 @@ Belum ada pesan.
 
     document.addEventListener(
       "DOMContentLoaded",
-      setup
+      setup,
+      { once: true }
     );
 
   } else {
