@@ -1,802 +1,2497 @@
+
 <!doctype html>
 <html lang="id">
-  <head>
-    <meta charset="utf-8" />
 
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1, viewport-fit=cover"
-    />
+<head>
+  <meta charset="utf-8">
 
-    <meta name="theme-color" content="#058901" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1, viewport-fit=cover"
+  >
 
-    <title>IMIP QUIZ | MindAR V12</title>
+  <meta name="theme-color" content="#183C2D">
 
-    <link rel="stylesheet" href="style.css?v=8" />
+  <title>IMIP QUIZ | WebAR IoT Modern V34</title>
 
-    <!-- A-Frame dan MindAR -->
-    <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+  <link rel="stylesheet" href="style.css?v=8">
 
-    <!-- Desain 3D -->
-    <script src="welcome-3d.js?v=8"></script>
-    <script src="menu-3d.js?v=9"></script>
-    <script src="content-3d.js?v=11"></script>
-    <script src="k3-learn-3d.js?v=32"></script>
-    <script src="quiz-3d.js?v=33"></script>
-    <script src="alat-learn-3d.js?v=29"></script>
-    <script src="app.js?v=25"></script>
-    <script src="https://unpkg.com/mqtt@5.15.1/dist/mqtt.min.js"></script>
-    <script src="iot-mqtt.js?v=3"></script>
-  </head>
+  <!-- ========================================= -->
+  <!-- A-FRAME DAN MINDAR -->
+  <!-- ========================================= -->
 
-  <body>
-    <a-scene
-      id="arScene"
-      embedded
-      mindar-image="imageTargetSrc: ./targets.mind; autoStart: true;"
-      color-space="sRGB"
-      renderer="colorManagement: true; alpha: true"
-      vr-mode-ui="enabled: false"
-      device-orientation-permission-ui="enabled: false"
+  <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+
+  <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+
+
+  <!-- ========================================= -->
+  <!-- MODUL WEBAR -->
+  <!-- ========================================= -->
+
+  <script src="welcome-3d.js?v=8"></script>
+  <script src="menu-3d.js?v=9"></script>
+  <script src="content-3d.js?v=11"></script>
+  <script src="k3-learn-3d.js?v=32"></script>
+  <script src="alat-learn-3d.js?v=29"></script>
+  <script src="quiz-3d.js?v=33"></script>
+
+
+  <!-- ========================================= -->
+  <!-- DESAIN MODERN V34 -->
+  <!-- ========================================= -->
+
+  <style id="imip-modern-ui-v34">
+
+    html,
+    body {
+      background: transparent !important;
+    }
+
+    #arScene,
+    #arScene canvas,
+    .a-canvas {
+      background: transparent !important;
+    }
+
+
+    /* ====================================
+       HEADER
+    ==================================== */
+
+    .app-header {
+
+      background:
+        rgba(20, 51, 38, 0.72) !important;
+
+      border-bottom:
+        1px solid rgba(255,255,255,0.24) !important;
+
+      box-shadow:
+        0 8px 28px rgba(0,0,0,0.15) !important;
+
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+    }
+
+    .app-header .brand strong {
+      letter-spacing: 0.08em;
+    }
+
+
+    /* ====================================
+       STATUS MARKER
+    ==================================== */
+
+    .status {
+
+      background:
+        rgba(255,255,255,0.13) !important;
+
+      border:
+        1px solid rgba(255,255,255,0.22) !important;
+
+      border-radius: 999px !important;
+    }
+
+
+    /* ====================================
+       PANEL SENTUH
+    ==================================== */
+
+    .touch-dock {
+
+      background:
+        rgba(247,255,249,0.88) !important;
+
+      border:
+        1px solid rgba(45,93,63,0.22) !important;
+
+      box-shadow:
+        0 12px 35px rgba(0,0,0,0.13) !important;
+
+      border-radius: 20px !important;
+
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+    }
+
+
+    /* ====================================
+       TOMBOL MULAI CADANGAN
+    ==================================== */
+
+    .start-backup {
+
+      box-shadow:
+        0 8px 26px rgba(0,0,0,0.22) !important;
+    }
+
+
+    /* ====================================
+       MONITOR IOT MODERN
+    ==================================== */
+
+    #imipIotMonitor {
+
+      background:
+        rgba(250,255,251,0.83) !important;
+
+      border:
+        1px solid rgba(46,104,68,0.34) !important;
+
+      border-radius: 18px !important;
+
+      box-shadow:
+        0 12px 34px rgba(0,0,0,0.15) !important;
+
+      -webkit-backdrop-filter: blur(15px);
+      backdrop-filter: blur(15px);
+    }
+
+    #imipIotMonitor .iot-card {
+
+      background:
+        rgba(255,255,255,0.66) !important;
+
+      border:
+        1px solid rgba(51,111,72,0.14) !important;
+
+      border-radius: 12px !important;
+    }
+
+    #imipIotMonitor .iot-card strong {
+
+      color: #244f3b !important;
+
+      font-weight: 800;
+    }
+
+  </style>
+
+</head>
+
+
+<body>
+
+  <!-- ================================================= -->
+  <!-- SCENE UTAMA WEBAR -->
+  <!-- ================================================= -->
+
+  <a-scene
+
+    id="arScene"
+
+    embedded
+
+    mindar-image="
+      imageTargetSrc: ./targets.mind;
+      autoStart: true;
+      filterMinCF: 0.001;
+      filterBeta: 0.05;
+      warmupTolerance: 5;
+      missTolerance: 10;
+    "
+
+    color-space="sRGB"
+
+    renderer="
+      colorManagement: true;
+      alpha: true
+    "
+
+    vr-mode-ui="enabled: false"
+
+    device-orientation-permission-ui="enabled: false"
+
+  >
+
+
+    <!-- ============================================= -->
+    <!-- KAMERA DAN SISTEM SENTUH -->
+    <!-- ============================================= -->
+
+    <a-camera
+
+      position="0 0 0"
+
+      look-controls="enabled: false"
+
+      cursor="
+        fuse: false;
+        rayOrigin: mouse
+      "
+
+      raycaster="
+        objects: .clickable;
+        far: 10000
+      "
+
+    ></a-camera>
+
+
+    <!-- ============================================= -->
+    <!-- TARGET LOGO IMIP -->
+    <!-- ============================================= -->
+
+    <a-entity
+      id="imipTarget"
+      mindar-image-target="targetIndex: 0"
     >
-      <a-camera
-        position="0 0 0"
-        look-controls="enabled: false"
-        cursor="fuse: false; rayOrigin: mouse"
-        raycaster="objects: .clickable; far: 10000"
+
+
+      <!-- =========================================== -->
+      <!-- PENCAHAYAAN -->
+      <!-- =========================================== -->
+
+      <a-light
+        type="ambient"
+        intensity="0.82"
+        color="#FFFFFF"
+      ></a-light>
+
+      <a-light
+        type="point"
+        position="-0.75 0.85 1.3"
+        intensity="0.68"
+        color="#FFFFFF"
+        distance="3"
+      ></a-light>
+
+
+
+      <!-- =========================================== -->
+      <!-- 1. WELCOME IMIP QUIZ -->
+      <!-- =========================================== -->
+
+      <a-entity
+        id="welcome3d"
+        position="0 0 0.10"
+        visible="true"
       >
-      </a-camera>
 
-      <!-- TARGET LOGO IMIP -->
-      <a-entity id="imipTarget" mindar-image-target="targetIndex: 0">
-        <!-- PENCAHAYAAN 3D -->
-        <a-light type="ambient" intensity="0.82" color="#FFFFFF"> </a-light>
-
-        <a-light
-          type="point"
-          position="-0.75 0.85 1.3"
-          intensity="0.68"
-          color="#FFFFFF"
-          distance="3"
+        <a-entity
+          id="welcomeFloat"
+          imip-welcome-3d
         >
-        </a-light>
 
-        <!-- ================================
-           WELCOME V8 (TETAP)
-      ================================= -->
+          <!-- Tombol mulai tetap bergerak sedikit -->
 
-        <a-entity id="welcome3d" position="0 0 0.10" visible="true">
           <a-entity
-            id="welcomeFloat"
-            imip-welcome-3d
-            animation__float="
-            property: position;
-            from: 0 0 0;
-            to: 0 0 0.016;
-            dir: alternate;
-            dur: 2400;
-            loop: true;
-            easing: easeInOutSine"
-            animation__tilt="
-            property: rotation;
-            from: 0 -2.5 0;
-            to: 0 2.5 0;
-            dir: alternate;
-            dur: 3800;
-            loop: true;
-            easing: easeInOutSine"
-          >
-            <a-entity
-              id="startButton3d"
-              position="0 -0.48 0.12"
-              animation__pulse="
+
+            id="startButton3d"
+
+            position="0 -0.48 0.12"
+
+            animation__pulse="
               property: scale;
               from: 1 1 1;
               to: 1.055 1.055 1.055;
               dir: alternate;
               dur: 850;
               loop: true;
-              easing: easeInOutSine"
-            >
-              <a-plane
-                id="start3dHit"
-                class="clickable"
-                data-action="start"
-                position="0 0.005 0.20"
-                width="1.00"
-                height="0.27"
-                material="
-                shader: flat;
-                opacity: 0;
-                transparent: true;
-                depthWrite: false;
-                side: double"
-              >
-              </a-plane>
-            </a-entity>
-          </a-entity>
-        </a-entity>
+              easing: easeInOutSine
+            "
 
-        <!-- ================================
-           MENU UTAMA 3D V9
-      ================================= -->
-
-        <a-entity id="menu3d" position="0 0 0.10" visible="false">
-          <a-entity
-            id="menuFloat"
-            imip-menu-3d
-            animation__float="
-            property: position;
-            from: 0 0 0;
-            to: 0 0 0.012;
-            dir: alternate;
-            dur: 2600;
-            loop: true;
-            easing: easeInOutSine"
-            animation__tilt="
-            property: rotation;
-            from: 0 -1.8 0;
-            to: 0 1.8 0;
-            dir: alternate;
-            dur: 4200;
-            loop: true;
-            easing: easeInOutSine"
           >
-            <!-- JUDUL CADANGAN -->
-            <a-text
-              id="menuTitleFallback"
-              value="IMIP QUIZ"
-              position="0 0.475 0.185"
-              align="center"
-              width="1.02"
-              color="#058901"
-            >
-            </a-text>
 
-            <a-text
-              value="PILIH MODUL"
-              position="0 0.315 0.179"
-              align="center"
-              width="0.84"
-              color="#058901"
-            >
-            </a-text>
+            <a-plane
 
-            <!-- ==========================
-               KARTU 1: BELAJAR PP
-          =========================== -->
+              id="start3dHit"
 
-            <a-entity id="cardLearnPP" position="-0.267 0.081 0">
-              <a-text
-                value="BELAJAR&#10; ALAT INDUSTRI&#10; DALAM KAWASAN IMIP"
-                position="0 0.012 0.219"
-                align="center"
-                anchor="center"
-                baseline="center"
-                width="0.52"
-                color="#045B12"
-              >
-              </a-text>
+              class="clickable"
 
-              <a-plane
-                class="clickable"
-                data-action="learn-pp"
-                width="0.515"
-                height="0.246"
-                position="0 0 0.270"
-                material="
-                shader: flat;
-                transparent: true;
-                opacity: 0;
-                depthWrite: false;
-                side: double"
-              >
-              </a-plane>
-            </a-entity>
+              data-action="start"
 
-            <!-- ==========================
-               KARTU 2: BELAJAR K3
-          =========================== -->
+              position="0 0.005 0.20"
 
-            <a-entity id="cardLearnK3" position="0.267 0.081 0">
-              <a-text
-                value="BELAJAR&#10;KESELAMATAN&#10;KERJA (K3)"
-                position="0 0.012 0.219"
-                align="center"
-                anchor="center"
-                baseline="center"
-                width="0.52"
-                color="#045B12"
-              >
-              </a-text>
-
-              <a-plane
-                class="clickable"
-                data-action="learn-k3"
-                width="0.515"
-                height="0.246"
-                position="0 0 0.270"
-                material="
-                shader: flat;
-                transparent: true;
-                opacity: 0;
-                depthWrite: false;
-                side: double"
-              >
-              </a-plane>
-            </a-entity>
-
-            <!-- ==========================
-               KARTU 3: LATIHAN PP
-          =========================== -->
-
-            <a-entity id="cardQuizPP" position="-0.267 -0.185 0">
-              <a-text
-                value="LATIHAN SOAL&#10;ALAT INDUSTRI&#10;DALAM KAWASAN IMIP"
-                position="0 0.012 0.219"
-                align="center"
-                anchor="center"
-                baseline="center"
-                width="0.52"
-                color="#045B12"
-              >
-              </a-text>
-
-              <a-plane
-                class="clickable"
-                data-action="quiz-pp"
-                width="0.515"
-                height="0.246"
-                position="0 0 0.270"
-                material="
-                shader: flat;
-                transparent: true;
-                opacity: 0;
-                depthWrite: false;
-                side: double"
-              >
-              </a-plane>
-            </a-entity>
-
-            <!-- ==========================
-               KARTU 4: LATIHAN K3
-          =========================== -->
-
-            <a-entity id="cardQuizK3" position="0.267 -0.185 0">
-              <a-text
-                value="LATIHAN SOAL&#10;KESELAMATAN&#10;KERJA (K3)"
-                position="0 0.012 0.219"
-                align="center"
-                anchor="center"
-                baseline="center"
-                width="0.52"
-                color="#045B12"
-              >
-              </a-text>
-
-              <a-plane
-                class="clickable"
-                data-action="quiz-k3"
-                width="0.515"
-                height="0.246"
-                position="0 0 0.270"
-                material="
-                shader: flat;
-                transparent: true;
-                opacity: 0;
-                depthWrite: false;
-                side: double"
-              >
-              </a-plane>
-            </a-entity>
-
-            <!-- PETUNJUK MENU -->
-            <a-text
-              value="SENTUH KARTU UNTUK MEMULAI"
-              position="0 -0.412 0.154"
-              align="center"
-              width="0.84"
-              color="#226432"
-            >
-            </a-text>
-          </a-entity>
-        </a-entity>
-
-        <!-- =========================================
-     IMIP QUIZ V10
-     PAPAN MATERI, SOAL DAN HASIL 3D
-========================================= -->
-
-        <a-entity id="content3d" position="0 0 0.10" visible="false">
-          <a-entity
-            id="contentFloat"
-            imip-content-3d
-            animation__float="
-      property: position;
-      from: 0 0 0;
-      to: 0 0 0.012;
-      dur: 2600;
-      dir: alternate;
-      loop: true;
-      easing: easeInOutSine"
-            animation__tilt="
-      property: rotation;
-      from: 0 -1.4 0;
-      to: 0 1.4 0;
-      dur: 4300;
-      dir: alternate;
-      loop: true;
-      easing: easeInOutSine"
-          >
-            <!-- ===============================
-         HEADER PAPAN
-    ================================ -->
-
-            <a-text
-              id="worldMode"
-              value="BELAJAR"
-              position="-0.50 0.833 0.246"
-              anchor="left"
-              align="left"
-              baseline="top"
               width="1.00"
-              wrap-count="29"
-              color="#FFEAB8"
-            >
-            </a-text>
+              height="0.27"
 
-            <a-text
-              id="worldTitle"
-              value="Judul"
-              position="-0.50 0.728 0.247"
-              anchor="left"
-              align="left"
-              baseline="top"
-              width="1.03"
-              wrap-count="26"
-              color="#FFFFFF"
-            >
-            </a-text>
+              material="
+                shader: flat;
+                opacity: 0;
+                transparent: true;
+                depthWrite: false;
+                side: double
+              "
 
-            <!-- ===============================
-         KARTU MATERI / PERTANYAAN
-    ================================ -->
+            ></a-plane>
 
-            <a-text
-              id="worldBody"
-              value="Isi akan muncul di sini."
-              position="-0.49 0.498 0.246"
-              anchor="left"
-              align="left"
-              baseline="top"
-              width="1.04"
-              wrap-count="31"
-              line-height="1.20"
-              color="#184C2B"
-            >
-            </a-text>
-
-            <!-- ===============================
-         PILIHAN JAWABAN A, B, C
-    ================================ -->
-
-            <a-entity id="worldChoices" visible="false">
-              <!-- PILIHAN A -->
-
-              <a-plane
-                id="option0"
-                class="clickable"
-                data-action="answer-0"
-                position="0 -0.115 0.244"
-                width="1.025"
-                height="0.140"
-                color="#EBF8DC"
-              >
-              </a-plane>
-
-              <a-text
-                id="optionText0"
-                value="A"
-                position="-0.49 -0.115 0.269"
-                anchor="left"
-                align="left"
-                baseline="center"
-                width="0.98"
-                wrap-count="29"
-                color="#075B1A"
-              >
-              </a-text>
-
-              <!-- PILIHAN B -->
-
-              <a-plane
-                id="option1"
-                class="clickable"
-                data-action="answer-1"
-                position="0 -0.317 0.244"
-                width="1.025"
-                height="0.140"
-                color="#EBF8DC"
-              >
-              </a-plane>
-
-              <a-text
-                id="optionText1"
-                value="B"
-                position="-0.49 -0.317 0.269"
-                anchor="left"
-                align="left"
-                baseline="center"
-                width="0.98"
-                wrap-count="29"
-                color="#075B1A"
-              >
-              </a-text>
-
-              <!-- PILIHAN C -->
-
-              <a-plane
-                id="option2"
-                class="clickable"
-                data-action="answer-2"
-                position="0 -0.519 0.244"
-                width="1.025"
-                height="0.140"
-                color="#EBF8DC"
-              >
-              </a-plane>
-
-              <a-text
-                id="optionText2"
-                value="C"
-                position="-0.49 -0.519 0.269"
-                anchor="left"
-                align="left"
-                baseline="center"
-                width="0.98"
-                wrap-count="29"
-                color="#075B1A"
-              >
-              </a-text>
-            </a-entity>
-
-            <!-- ===============================
-         PETUNJUK JAWABAN
-    ================================ -->
-
-            <a-text
-              id="worldHint"
-              value=""
-              position="0 -0.674 0.247"
-              anchor="center"
-              align="center"
-              baseline="center"
-              width="1.08"
-              wrap-count="38"
-              color="#43724A"
-            >
-            </a-text>
-
-            <!-- ===============================
-         TOMBOL KEMBALI KE MENU
-    ================================ -->
-
-            <a-entity id="homeGroup" position="-0.283 -0.827 0">
-              <a-plane
-                class="clickable"
-                data-action="home"
-                position="0 0 0.245"
-                width="0.53"
-                height="0.158"
-                color="#E6F7DE"
-              >
-              </a-plane>
-
-              <a-text
-                value="MENU"
-                position="0 -0.016 0.270"
-                align="center"
-                width="0.43"
-                color="#075B1A"
-              >
-              </a-text>
-            </a-entity>
-
-            <!-- ===============================
-         TOMBOL LANJUT / LIHAT HASIL
-    ================================ -->
-
-            <a-entity id="nextGroup" position="0.283 -0.827 0">
-              <a-plane
-                class="clickable"
-                data-action="next"
-                position="0 0 0.245"
-                width="0.53"
-                height="0.158"
-                color="#FD9802"
-              >
-              </a-plane>
-
-              <a-text
-                id="nextText"
-                value="LANJUT"
-                position="0 -0.016 0.270"
-                align="center"
-                width="0.43"
-                color="#FFFFFF"
-              >
-              </a-text>
-            </a-entity>
           </a-entity>
+
         </a-entity>
 
-        <!-- ========================================
-             BELAJAR K3: GALERI APD 3D V12
-             HANYA TAMPIL PADA MENU BELAJAR K3
-        ========================================= -->
-        <a-entity id="k3Learn3d" position="0 0 0.14" visible="false">
-          <a-entity
-            id="k3BoardFloat"
-            animation__float="property: position; from: 0 0 0; to: 0 0.012 0; dir: alternate; dur: 2700; loop: true; easing: easeInOutSine"
-          >
-            <!-- Papan tebal sesuai tema welcome IMIP -->
-            <a-box
-              position="0 -0.012 -0.032"
-              width="1.52"
-              height="1.42"
-              depth="0.085"
-              color="#045B12"
-            ></a-box>
-            <a-box
-              position="0 0 -0.002"
-              width="1.48"
-              height="1.38"
-              depth="0.047"
-              color="#FD9802"
-            ></a-box>
-            <a-plane
-              position="0 0 0.027"
-              width="1.43"
-              height="1.33"
-              color="#FFFFFF"
-            ></a-plane>
-
-            <!-- Header -->
-            <a-box
-              position="0 0.548 0.061"
-              width="1.42"
-              height="0.17"
-              depth="0.036"
-              color="#058901"
-            ></a-box>
-            <a-text
-              value="BELAJAR KESELAMATAN KERJA"
-              position="0 0.528 0.091"
-              align="center"
-              width="1.26"
-              color="#FFFFFF"
-            ></a-text>
-            <a-text
-              id="k3Counter"
-              value="1 / 8"
-              position="0 0.410 0.068"
-              align="center"
-              width="0.61"
-              color="#058901"
-            ></a-text>
-
-            <!-- Area model sebelah kiri -->
-            <a-box
-              position="-0.35 0.000 0.050"
-              width="0.65"
-              height="0.69"
-              depth="0.035"
-              color="#E5F5DB"
-            ></a-box>
-            <a-plane
-              position="-0.35 -0.286 0.074"
-              width="0.53"
-              height="0.030"
-              color="#86D101"
-            ></a-plane>
-            <a-entity
-              id="k3Model3d"
-              k3-apd-model="type: helmet"
-              position="-0.35 0.02 0.222"
-              scale="1 1 1"
-            >
-            </a-entity>
-            <a-text
-              value="OBJEK BERPUTAR OTOMATIS"
-              position="-0.35 -0.374 0.08"
-              align="center"
-              width="0.58"
-              color="#43774B"
-            ></a-text>
-
-            <!-- Penjelasan di sebelah kanan -->
-            <a-plane
-              position="0.37 0.005 0.054"
-              width="0.66"
-              height="0.70"
-              color="#F7FFF2"
-            ></a-plane>
-            <a-plane
-              position="0.067 0.005 0.065"
-              width="0.013"
-              height="0.62"
-              color="#86D101"
-            ></a-plane>
-            <a-text
-              id="k3ItemTitle"
-              value="HELM KESELAMATAN"
-              position="0.09 0.284 0.082"
-              align="left"
-              anchor="left"
-              baseline="top"
-              width="0.56"
-              wrap-count="18"
-              color="#058901"
-            >
-            </a-text>
-            <a-text
-              id="k3ItemDescription"
-              value="Penjelasan APD akan muncul di sini."
-              position="0.09 0.128 0.082"
-              align="left"
-              anchor="left"
-              baseline="top"
-              width="0.57"
-              wrap-count="23"
-              color="#184C2B"
-            >
-            </a-text>
-            <a-text
-              id="k3ItemCheck"
-              value="Periksa kondisi APD."
-              position="0.09 -0.197 0.082"
-              align="left"
-              anchor="left"
-              baseline="top"
-              width="0.57"
-              wrap-count="25"
-              color="#A85C00"
-            >
-            </a-text>
-
-            <!-- Navigasi: semua tombol langsung di objek AR -->
-            <!-- TOMBOL MENU -->
-            <a-box
-              class="clickable"
-              data-action="home"
-              position="-0.465 -0.540 0.106"
-              width="0.455"
-              height="0.210"
-              depth="0.040"
-              color="#86D101"
-              material="roughness: 0.35"
-            >
-            </a-box>
-
-            <a-text
-              value="MENU"
-              position="-0.465 -0.540 0.145"
-              align="center"
-              anchor="center"
-              baseline="center"
-              width="0.55"
-              wrap-count="13"
-              color="#164B20"
-            >
-            </a-text>
-
-            <!-- TOMBOL SEBELUMNYA -->
-            <a-entity id="k3PrevGroup" visible="false">
-              <a-box
-                class="clickable"
-                data-action="k3-prev"
-                position="0 -0.540 0.106"
-                width="0.455"
-                height="0.210"
-                depth="0.040"
-                color="#E8F6DF"
-                material="roughness: 0.35"
-              >
-              </a-box>
-
-              <a-text
-                value="SEBELUMNYA"
-                position="0 -0.540 0.145"
-                align="center"
-                anchor="center"
-                baseline="center"
-                width="0.60"
-                wrap-count="16"
-                color="#166127"
-              >
-              </a-text>
-            </a-entity>
-
-            <!-- TOMBOL LANJUT -->
-            <a-box
-              class="clickable"
-              data-action="next"
-              position="0.465 -0.540 0.106"
-              width="0.455"
-              height="0.210"
-              depth="0.040"
-              color="#FD9802"
-              material="roughness: 0.35"
-            >
-            </a-box>
-
-            <a-text
-              id="k3NextLabel"
-              value="LANJUT"
-              position="0.465 -0.540 0.145"
-              align="center"
-              anchor="center"
-              baseline="center"
-              width="0.57"
-              wrap-count="15"
-              color="#FFFFFF"
-            >
-            </a-text>
-          </a-entity>
-        </a-entity>
       </a-entity>
-    </a-scene>
 
-    <!-- HEADER -->
-    <header class="app-header">
-      <div class="brand">
-        <strong>IMIP QUIZ</strong>
-        <small>PEMBELAJARAN & LATIHAN HRD</small>
-      </div>
 
-      <span class="status" id="markerStatus" aria-live="polite">
-        Menyiapkan kamera...
-      </span>
-    </header>
 
-    <!-- PANEL SENTUH -->
-    <section
-      id="touchDock"
-      class="touch-dock collapsed"
-      aria-label="Kontrol IMIP QUIZ"
-      hidden
-    >
-      <div class="dock-header">
-        <div>
-          <small>KONTROL SENTUH</small>
-          <strong id="dockTitle">Menu IMIP QUIZ</strong>
-        </div>
+      <!-- =========================================== -->
+      <!-- 2. MENU UTAMA -->
+      <!-- =========================================== -->
 
-        <button
-          id="toggleDock"
-          type="button"
-          aria-label="Buka atau tutup panel"
+      <a-entity
+        id="menu3d"
+        position="0 0 0.10"
+        visible="false"
+      >
+
+        <a-entity
+          id="menuFloat"
+          imip-menu-3d
         >
-          +
-        </button>
+
+
+          <!-- JUDUL MENU -->
+
+          <a-text
+
+            id="menuTitleFallback"
+
+            value="IMIP QUIZ"
+
+            position="0 0.475 0.185"
+
+            align="center"
+
+            width="1.02"
+
+            color="#058901"
+
+          ></a-text>
+
+
+          <a-text
+
+            value="PILIH MODUL"
+
+            position="0 0.315 0.179"
+
+            align="center"
+
+            width="0.84"
+
+            color="#058901"
+
+          ></a-text>
+
+
+
+          <!-- ====================================== -->
+          <!-- MENU 1: BELAJAR ALAT INDUSTRI -->
+          <!-- ====================================== -->
+
+          <a-entity
+            id="cardLearnPP"
+            position="-0.267 0.081 0"
+          >
+
+            <a-text
+
+              value="BELAJAR&#10;ALAT INDUSTRI&#10;IMIP"
+
+              position="0 0.012 0.219"
+
+              align="center"
+
+              anchor="center"
+
+              baseline="center"
+
+              width="0.52"
+
+              color="#045B12"
+
+            ></a-text>
+
+
+            <a-plane
+
+              class="clickable"
+
+              data-action="learn-pp"
+
+              width="0.515"
+              height="0.246"
+
+              position="0 0 0.270"
+
+              material="
+                shader: flat;
+                transparent: true;
+                opacity: 0;
+                depthWrite: false;
+                side: double
+              "
+
+            ></a-plane>
+
+          </a-entity>
+
+
+
+          <!-- ====================================== -->
+          <!-- MENU 2: BELAJAR K3 -->
+          <!-- ====================================== -->
+
+          <a-entity
+            id="cardLearnK3"
+            position="0.267 0.081 0"
+          >
+
+            <a-text
+
+              value="BELAJAR&#10;KESELAMATAN&#10;KERJA (K3)"
+
+              position="0 0.012 0.219"
+
+              align="center"
+
+              anchor="center"
+
+              baseline="center"
+
+              width="0.52"
+
+              color="#045B12"
+
+            ></a-text>
+
+
+            <a-plane
+
+              class="clickable"
+
+              data-action="learn-k3"
+
+              width="0.515"
+              height="0.246"
+
+              position="0 0 0.270"
+
+              material="
+                shader: flat;
+                transparent: true;
+                opacity: 0;
+                depthWrite: false;
+                side: double
+              "
+
+            ></a-plane>
+
+          </a-entity>
+
+
+
+          <!-- ====================================== -->
+          <!-- MENU 3: KUIS ALAT INDUSTRI -->
+          <!-- ====================================== -->
+
+          <a-entity
+            id="cardQuizPP"
+            position="-0.267 -0.185 0"
+          >
+
+            <a-text
+
+              value="KUIS&#10;ALAT INDUSTRI&#10;IMIP"
+
+              position="0 0.012 0.219"
+
+              align="center"
+
+              anchor="center"
+
+              baseline="center"
+
+              width="0.52"
+
+              color="#045B12"
+
+            ></a-text>
+
+
+            <a-plane
+
+              class="clickable"
+
+              data-action="quiz-pp"
+
+              width="0.515"
+              height="0.246"
+
+              position="0 0 0.270"
+
+              material="
+                shader: flat;
+                transparent: true;
+                opacity: 0;
+                depthWrite: false;
+                side: double
+              "
+
+            ></a-plane>
+
+          </a-entity>
+
+
+
+          <!-- ====================================== -->
+          <!-- MENU 4: KUIS K3 -->
+          <!-- ====================================== -->
+
+          <a-entity
+            id="cardQuizK3"
+            position="0.267 -0.185 0"
+          >
+
+            <a-text
+
+              value="KUIS&#10;KESELAMATAN&#10;KERJA (K3)"
+
+              position="0 0.012 0.219"
+
+              align="center"
+
+              anchor="center"
+
+              baseline="center"
+
+              width="0.52"
+
+              color="#045B12"
+
+            ></a-text>
+
+
+            <a-plane
+
+              class="clickable"
+
+              data-action="quiz-k3"
+
+              width="0.515"
+              height="0.246"
+
+              position="0 0 0.270"
+
+              material="
+                shader: flat;
+                transparent: true;
+                opacity: 0;
+                depthWrite: false;
+                side: double
+              "
+
+            ></a-plane>
+
+          </a-entity>
+
+
+
+          <!-- PETUNJUK -->
+
+          <a-text
+
+            value="SENTUH KARTU UNTUK MEMULAI"
+
+            position="0 -0.412 0.154"
+
+            align="center"
+
+            width="0.84"
+
+            color="#226432"
+
+          ></a-text>
+
+
+        </a-entity>
+
+      </a-entity>
+
+
+
+      <!-- =========================================== -->
+      <!-- 3. PAPAN MATERI DAN KUIS -->
+      <!-- =========================================== -->
+
+      <a-entity
+        id="content3d"
+        position="0 0 0.10"
+        visible="false"
+      >
+
+        <a-entity
+          id="contentFloat"
+          imip-content-3d
+        >
+
+
+          <!-- HEADER -->
+
+          <a-text
+
+            id="worldMode"
+
+            value="BELAJAR"
+
+            position="-0.50 0.833 0.246"
+
+            anchor="left"
+            align="left"
+            baseline="top"
+
+            width="1.00"
+
+            wrap-count="29"
+
+            color="#FFEAB8"
+
+          ></a-text>
+
+
+          <a-text
+
+            id="worldTitle"
+
+            value="Judul"
+
+            position="-0.50 0.728 0.247"
+
+            anchor="left"
+            align="left"
+            baseline="top"
+
+            width="1.03"
+
+            wrap-count="26"
+
+            color="#FFFFFF"
+
+          ></a-text>
+
+
+
+          <!-- ISI MATERI -->
+
+          <a-text
+
+            id="worldBody"
+
+            value="Isi akan muncul di sini."
+
+            position="-0.49 0.498 0.246"
+
+            anchor="left"
+            align="left"
+            baseline="top"
+
+            width="1.04"
+
+            wrap-count="31"
+
+            line-height="1.20"
+
+            color="#184C2B"
+
+          ></a-text>
+
+
+
+          <!-- PILIHAN JAWABAN -->
+
+          <a-entity
+            id="worldChoices"
+            visible="false"
+          >
+
+
+            <!-- JAWABAN A -->
+
+            <a-plane
+
+              id="option0"
+
+              class="clickable"
+
+              data-action="answer-0"
+
+              position="0 -0.115 0.244"
+
+              width="1.025"
+              height="0.140"
+
+              color="#EBF8DC"
+
+            ></a-plane>
+
+
+            <a-text
+
+              id="optionText0"
+
+              value="A"
+
+              position="-0.49 -0.115 0.269"
+
+              anchor="left"
+              align="left"
+              baseline="center"
+
+              width="0.98"
+
+              wrap-count="29"
+
+              color="#075B1A"
+
+            ></a-text>
+
+
+
+            <!-- JAWABAN B -->
+
+            <a-plane
+
+              id="option1"
+
+              class="clickable"
+
+              data-action="answer-1"
+
+              position="0 -0.317 0.244"
+
+              width="1.025"
+              height="0.140"
+
+              color="#EBF8DC"
+
+            ></a-plane>
+
+
+            <a-text
+
+              id="optionText1"
+
+              value="B"
+
+              position="-0.49 -0.317 0.269"
+
+              anchor="left"
+              align="left"
+              baseline="center"
+
+              width="0.98"
+
+              wrap-count="29"
+
+              color="#075B1A"
+
+            ></a-text>
+
+
+
+            <!-- JAWABAN C -->
+
+            <a-plane
+
+              id="option2"
+
+              class="clickable"
+
+              data-action="answer-2"
+
+              position="0 -0.519 0.244"
+
+              width="1.025"
+              height="0.140"
+
+              color="#EBF8DC"
+
+            ></a-plane>
+
+
+            <a-text
+
+              id="optionText2"
+
+              value="C"
+
+              position="-0.49 -0.519 0.269"
+
+              anchor="left"
+              align="left"
+              baseline="center"
+
+              width="0.98"
+
+              wrap-count="29"
+
+              color="#075B1A"
+
+            ></a-text>
+
+
+          </a-entity>
+
+
+
+          <!-- PETUNJUK -->
+
+          <a-text
+
+            id="worldHint"
+
+            value=""
+
+            position="0 -0.674 0.247"
+
+            anchor="center"
+            align="center"
+            baseline="center"
+
+            width="1.08"
+
+            wrap-count="38"
+
+            color="#43724A"
+
+          ></a-text>
+
+
+
+          <!-- TOMBOL MENU -->
+
+          <a-entity
+            id="homeGroup"
+            position="-0.283 -0.827 0"
+          >
+
+            <a-plane
+
+              class="clickable"
+
+              data-action="home"
+
+              position="0 0 0.245"
+
+              width="0.53"
+              height="0.158"
+
+              color="#E6F7DE"
+
+            ></a-plane>
+
+
+            <a-text
+
+              value="MENU"
+
+              position="0 -0.016 0.270"
+
+              align="center"
+
+              width="0.43"
+
+              color="#075B1A"
+
+            ></a-text>
+
+          </a-entity>
+
+
+
+          <!-- TOMBOL LANJUT -->
+
+          <a-entity
+            id="nextGroup"
+            position="0.283 -0.827 0"
+          >
+
+            <a-plane
+
+              class="clickable"
+
+              data-action="next"
+
+              position="0 0 0.245"
+
+              width="0.53"
+              height="0.158"
+
+              color="#FD9802"
+
+            ></a-plane>
+
+
+            <a-text
+
+              id="nextText"
+
+              value="LANJUT"
+
+              position="0 -0.016 0.270"
+
+              align="center"
+
+              width="0.43"
+
+              color="#FFFFFF"
+
+            ></a-text>
+
+          </a-entity>
+
+
+        </a-entity>
+
+      </a-entity>
+
+
+
+      <!-- =========================================== -->
+      <!-- 4. BELAJAR K3 - GALERI APD -->
+      <!-- =========================================== -->
+
+      <a-entity
+        id="k3Learn3d"
+        position="0 0 0.14"
+        visible="false"
+      >
+
+        <a-entity id="k3BoardFloat">
+
+
+          <!-- LATAR PAPAN -->
+          <!-- Diubah otomatis menjadi glass panel -->
+
+          <a-box
+
+            position="0 -0.012 -0.032"
+
+            width="1.52"
+            height="1.42"
+            depth="0.085"
+
+            color="#045B12"
+
+          ></a-box>
+
+
+          <a-box
+
+            position="0 0 -0.002"
+
+            width="1.48"
+            height="1.38"
+            depth="0.047"
+
+            color="#FD9802"
+
+          ></a-box>
+
+
+          <a-plane
+
+            position="0 0 0.027"
+
+            width="1.43"
+            height="1.33"
+
+            color="#FFFFFF"
+
+          ></a-plane>
+
+
+
+          <!-- HEADER K3 -->
+
+          <a-box
+
+            position="0 0.548 0.061"
+
+            width="1.42"
+            height="0.17"
+            depth="0.036"
+
+            color="#285440"
+
+          ></a-box>
+
+
+          <a-text
+
+            value="BELAJAR KESELAMATAN KERJA"
+
+            position="0 0.528 0.091"
+
+            align="center"
+
+            width="1.26"
+
+            color="#FFFFFF"
+
+          ></a-text>
+
+
+
+          <!-- COUNTER -->
+
+          <a-text
+
+            id="k3Counter"
+
+            value="1 / 8"
+
+            position="0 0.410 0.068"
+
+            align="center"
+
+            width="0.61"
+
+            color="#285440"
+
+          ></a-text>
+
+
+
+          <!-- AREA MODEL 3D -->
+
+          <a-box
+
+            position="-0.35 0.000 0.050"
+
+            width="0.65"
+            height="0.69"
+            depth="0.035"
+
+            color="#DAEBE3"
+
+          ></a-box>
+
+
+          <a-plane
+
+            position="-0.35 -0.286 0.074"
+
+            width="0.53"
+            height="0.030"
+
+            color="#86D101"
+
+          ></a-plane>
+
+
+
+          <!-- MODEL APD -->
+
+          <a-entity
+
+            id="k3Model3d"
+
+            k3-apd-model="type: helmet"
+
+            position="-0.35 0.02 0.222"
+
+            scale="1 1 1"
+
+          ></a-entity>
+
+
+
+          <a-text
+
+            value="OBJEK BERPUTAR OTOMATIS"
+
+            position="-0.35 -0.374 0.08"
+
+            align="center"
+
+            width="0.58"
+
+            color="#43774B"
+
+          ></a-text>
+
+
+
+          <!-- AREA PENJELASAN -->
+
+          <a-plane
+
+            position="0.37 0.005 0.054"
+
+            width="0.66"
+            height="0.70"
+
+            color="#F6FFF9"
+
+          ></a-plane>
+
+
+          <a-plane
+
+            position="0.067 0.005 0.065"
+
+            width="0.013"
+            height="0.62"
+
+            color="#86D101"
+
+          ></a-plane>
+
+
+
+          <!-- JUDUL APD -->
+
+          <a-text
+
+            id="k3ItemTitle"
+
+            value="HELM KESELAMATAN"
+
+            position="0.09 0.284 0.082"
+
+            align="left"
+            anchor="left"
+            baseline="top"
+
+            width="0.56"
+
+            wrap-count="18"
+
+            color="#285440"
+
+          ></a-text>
+
+
+
+          <!-- DESKRIPSI APD -->
+
+          <a-text
+
+            id="k3ItemDescription"
+
+            value="Penjelasan APD akan muncul di sini."
+
+            position="0.09 0.128 0.082"
+
+            align="left"
+            anchor="left"
+            baseline="top"
+
+            width="0.57"
+
+            wrap-count="23"
+
+            color="#184C2B"
+
+          ></a-text>
+
+
+
+          <!-- PEMERIKSAAN APD -->
+
+          <a-text
+
+            id="k3ItemCheck"
+
+            value="Periksa kondisi APD."
+
+            position="0.09 -0.197 0.082"
+
+            align="left"
+            anchor="left"
+            baseline="top"
+
+            width="0.57"
+
+            wrap-count="25"
+
+            color="#A85C00"
+
+          ></a-text>
+
+
+
+          <!-- ==================================== -->
+          <!-- TOMBOL NAVIGASI -->
+          <!-- ==================================== -->
+
+
+          <!-- MENU -->
+
+          <a-box
+
+            class="clickable"
+
+            data-action="home"
+
+            position="-0.465 -0.540 0.106"
+
+            width="0.455"
+            height="0.210"
+            depth="0.040"
+
+            color="#86D101"
+
+            material="roughness: 0.35"
+
+          ></a-box>
+
+
+          <a-text
+
+            value="MENU"
+
+            position="-0.465 -0.540 0.145"
+
+            align="center"
+            anchor="center"
+            baseline="center"
+
+            width="0.55"
+
+            wrap-count="13"
+
+            color="#164B20"
+
+          ></a-text>
+
+
+
+          <!-- SEBELUMNYA -->
+
+          <a-entity
+            id="k3PrevGroup"
+            visible="false"
+          >
+
+            <a-box
+
+              class="clickable"
+
+              data-action="k3-prev"
+
+              position="0 -0.540 0.106"
+
+              width="0.455"
+              height="0.210"
+              depth="0.040"
+
+              color="#E8F6DF"
+
+              material="roughness: 0.35"
+
+            ></a-box>
+
+
+            <a-text
+
+              value="SEBELUMNYA"
+
+              position="0 -0.540 0.145"
+
+              align="center"
+              anchor="center"
+              baseline="center"
+
+              width="0.60"
+
+              wrap-count="16"
+
+              color="#166127"
+
+            ></a-text>
+
+          </a-entity>
+
+
+
+          <!-- LANJUT -->
+
+          <a-box
+
+            class="clickable"
+
+            data-action="next"
+
+            position="0.465 -0.540 0.106"
+
+            width="0.455"
+            height="0.210"
+            depth="0.040"
+
+            color="#FD9802"
+
+            material="roughness: 0.35"
+
+          ></a-box>
+
+
+          <a-text
+
+            id="k3NextLabel"
+
+            value="LANJUT"
+
+            position="0.465 -0.540 0.145"
+
+            align="center"
+            anchor="center"
+            baseline="center"
+
+            width="0.57"
+
+            wrap-count="15"
+
+            color="#FFFFFF"
+
+          ></a-text>
+
+
+        </a-entity>
+
+      </a-entity>
+
+
+    </a-entity>
+
+  </a-scene>
+
+
+
+  <!-- ================================================= -->
+  <!-- HEADER APLIKASI -->
+  <!-- ================================================= -->
+
+  <header class="app-header">
+
+    <div class="brand">
+
+      <strong>IMIP QUIZ</strong>
+
+      <small>
+        PEMBELAJARAN &amp; LATIHAN HRD
+      </small>
+
+    </div>
+
+
+    <span
+      class="status"
+      id="markerStatus"
+      aria-live="polite"
+    >
+
+      Menyiapkan kamera...
+
+    </span>
+
+  </header>
+
+
+
+  <!-- ================================================= -->
+  <!-- PANEL SENTUH CADANGAN -->
+  <!-- ================================================= -->
+
+  <section
+
+    id="touchDock"
+
+    class="touch-dock collapsed"
+
+    aria-label="Kontrol IMIP QUIZ"
+
+    hidden
+
+  >
+
+    <div class="dock-header">
+
+      <div>
+
+        <small>KONTROL SENTUH</small>
+
+        <strong id="dockTitle">
+          Menu IMIP QUIZ
+        </strong>
+
       </div>
 
-      <div class="dock-content">
-        <p id="dockDescription">Pilih modul pembelajaran atau latihan.</p>
 
-        <div id="touchActions" class="touch-actions"></div>
+      <button
 
-        <p class="note">Simulasi akademik; bukan SOP resmi PT IRNC.</p>
-      </div>
-    </section>
+        id="toggleDock"
 
-    <!-- TOMBOL MULAI CADANGAN -->
-    <button id="startBackup" type="button" class="start-backup" hidden>
-      <span aria-hidden="true">▶</span>
-      MULAI QUIZ
-    </button>
+        type="button"
 
-    <script src="app.js?v=12"></script>
-  </body>
+        aria-label="Buka atau tutup panel"
+
+      >
+        +
+      </button>
+
+    </div>
+
+
+    <div class="dock-content">
+
+      <p id="dockDescription">
+        Pilih modul pembelajaran atau latihan.
+      </p>
+
+
+      <div
+        id="touchActions"
+        class="touch-actions"
+      ></div>
+
+
+      <p class="note">
+        Simulasi akademik; bukan SOP resmi PT IRNC.
+      </p>
+
+    </div>
+
+  </section>
+
+
+
+  <!-- ================================================= -->
+  <!-- TOMBOL MULAI CADANGAN -->
+  <!-- ================================================= -->
+
+  <button
+
+    id="startBackup"
+
+    type="button"
+
+    class="start-backup"
+
+    hidden
+
+  >
+
+    <span aria-hidden="true">▶</span>
+
+    MULAI QUIZ
+
+  </button>
+
+
+
+  <!-- ================================================= -->
+  <!-- LOGIKA APLIKASI -->
+  <!-- ================================================= -->
+
+  <script src="app.js?v=25"></script>
+
+
+
+  <!-- ================================================= -->
+  <!-- MQTT CONVEYOR -->
+  <!-- ================================================= -->
+
+  <script src="https://unpkg.com/mqtt@5.15.1/dist/mqtt.min.js"></script>
+
+  <script src="iot-mqtt.js?v=3"></script>
+
+
+
+  <!-- ================================================= -->
+  <!-- MODERNISASI VISUAL AR V34 -->
+  <!-- ================================================= -->
+
+  <script id="imip-ar-visual-v34">
+
+    (function () {
+
+      "use strict";
+
+
+      // Cegah inisialisasi ganda.
+      if (window.IMIPVisualV34) {
+        return;
+      }
+
+      window.IMIPVisualV34 = true;
+
+
+      // =============================================
+      // KONFIGURASI
+      // =============================================
+
+      const boardIds = [
+        "k3BoardFloat",
+        "alatBoardFloat"
+      ];
+
+
+      const sectionIds = [
+
+        "welcome3d",
+
+        "menu3d",
+
+        "content3d",
+
+        "k3Learn3d",
+
+        "imipAlatBoard",
+
+        "imipQuiz3d",
+
+        "quiz3d"
+
+      ];
+
+
+      // =============================================
+      // 1. HENTIKAN ANIMASI GETAR DEKORATIF
+      // =============================================
+
+      function stopDecorativeMotion(root) {
+
+        if (!root) {
+          return;
+        }
+
+
+        root.querySelectorAll(
+
+          "[animation__float], [animation__tilt]"
+
+        ).forEach(el => {
+
+
+          if (
+            el.hasAttribute("animation__float")
+          ) {
+
+            el.removeAttribute(
+              "animation__float"
+            );
+          }
+
+
+          if (
+            el.hasAttribute("animation__tilt")
+          ) {
+
+            el.removeAttribute(
+              "animation__tilt"
+            );
+          }
+
+        });
+
+      }
+
+
+
+      // =============================================
+      // 2. MEMBUAT BENTUK SUDUT MEMBULAT
+      // =============================================
+
+      function roundedRect(
+
+        ctx,
+        x,
+        y,
+        width,
+        height,
+        radius
+
+      ) {
+
+        const r = Math.min(
+
+          radius,
+
+          width / 2,
+
+          height / 2
+
+        );
+
+
+        ctx.beginPath();
+
+
+        ctx.moveTo(
+          x + r,
+          y
+        );
+
+
+        ctx.lineTo(
+          x + width - r,
+          y
+        );
+
+
+        ctx.quadraticCurveTo(
+
+          x + width,
+          y,
+
+          x + width,
+          y + r
+
+        );
+
+
+        ctx.lineTo(
+
+          x + width,
+          y + height - r
+
+        );
+
+
+        ctx.quadraticCurveTo(
+
+          x + width,
+          y + height,
+
+          x + width - r,
+          y + height
+
+        );
+
+
+        ctx.lineTo(
+          x + r,
+          y + height
+        );
+
+
+        ctx.quadraticCurveTo(
+
+          x,
+          y + height,
+
+          x,
+          y + height - r
+
+        );
+
+
+        ctx.lineTo(
+          x,
+          y + r
+        );
+
+
+        ctx.quadraticCurveTo(
+
+          x,
+          y,
+
+          x + r,
+          y
+
+        );
+
+
+        ctx.closePath();
+
+      }
+
+
+
+      // =============================================
+      // 3. MEMBUAT TEKSTUR KACA TRANSPARAN
+      // =============================================
+
+      function makeGlassTexture(
+
+        THREE,
+        width,
+        height
+
+      ) {
+
+        const canvas =
+          document.createElement("canvas");
+
+
+        canvas.width = 512;
+
+
+        canvas.height = Math.max(
+
+          256,
+
+          Math.round(
+            512 * height / width
+          )
+
+        );
+
+
+        const ctx =
+          canvas.getContext("2d");
+
+
+        if (!ctx) {
+          return null;
+        }
+
+
+        const w = canvas.width;
+
+        const h = canvas.height;
+
+
+
+        // Bentuk panel membulat.
+        roundedRect(
+
+          ctx,
+
+          9,
+          9,
+
+          w - 18,
+          h - 18,
+
+          30
+
+        );
+
+
+        // Transparansi latar panel.
+        const gradient =
+          ctx.createLinearGradient(
+
+            0,
+            0,
+
+            w,
+            h
+
+          );
+
+
+        gradient.addColorStop(
+
+          0,
+
+          "rgba(255,255,255,0.62)"
+
+        );
+
+
+        gradient.addColorStop(
+
+          1,
+
+          "rgba(229,250,237,0.30)"
+
+        );
+
+
+        ctx.fillStyle = gradient;
+
+        ctx.fill();
+
+
+
+        // Bingkai hijau tipis.
+        ctx.lineWidth = 4;
+
+
+        ctx.strokeStyle =
+          "rgba(38,99,65,0.86)";
+
+
+        ctx.stroke();
+
+
+
+        // Aksen garis oranye.
+        ctx.beginPath();
+
+
+        ctx.lineCap = "round";
+
+
+        ctx.moveTo(
+          46,
+          22
+        );
+
+
+        ctx.lineTo(
+          w - 46,
+          22
+        );
+
+
+        ctx.lineWidth = 6;
+
+
+        ctx.strokeStyle =
+          "rgba(242,162,45,0.94)";
+
+
+        ctx.stroke();
+
+
+
+        // Jadikan tekstur Three.js.
+        const texture =
+          new THREE.CanvasTexture(canvas);
+
+
+        if (
+
+          THREE.SRGBColorSpace &&
+
+          "colorSpace" in texture
+
+        ) {
+
+          texture.colorSpace =
+            THREE.SRGBColorSpace;
+        }
+
+
+        return texture;
+
+      }
+
+
+
+      // =============================================
+      // 4. MODERNISASI PAPAN 3D
+      // =============================================
+
+      function polishBoard(board) {
+
+        if (
+
+          !board ||
+
+          !board.object3D ||
+
+          !window.AFRAME?.THREE
+
+        ) {
+
+          return;
+        }
+
+
+        // Jangan memasang panel dua kali.
+        if (
+          board.object3D.userData.imipGlassV34
+        ) {
+
+          return;
+        }
+
+
+
+        // Cari semua bidang di dalam papan.
+        const shapes = [
+
+          ...board.querySelectorAll(
+            "a-plane, a-box"
+          )
+
+        ];
+
+
+
+        // Pilih latar belakang besar.
+        // Tombol dan area sentuh tidak diubah.
+        const backplates = shapes.filter(
+
+          el => {
+
+
+            if (
+
+              el.classList.contains(
+                "clickable"
+              ) ||
+
+              el.hasAttribute(
+                "data-action"
+              )
+
+            ) {
+
+              return false;
+            }
+
+
+
+            const w = Number(
+
+              el.getAttribute("width")
+
+            );
+
+
+            const h = Number(
+
+              el.getAttribute("height")
+
+            );
+
+
+            return (
+
+              w >= 1.35 &&
+
+              h >= 1.25
+
+            );
+
+          }
+
+        );
+
+
+
+        // Cari bidang dasar papan.
+        const plane = backplates.find(
+
+          el =>
+
+            el.tagName.toLowerCase() ===
+            "a-plane"
+
+        );
+
+
+        if (!plane) {
+          return;
+        }
+
+
+
+        const width = Number(
+
+          plane.getAttribute("width")
+
+        );
+
+
+        const height = Number(
+
+          plane.getAttribute("height")
+
+        );
+
+
+        const THREE = AFRAME.THREE;
+
+
+
+        // Membuat tekstur transparan.
+        const texture = makeGlassTexture(
+
+          THREE,
+
+          width,
+
+          height
+
+        );
+
+
+        if (!texture) {
+          return;
+        }
+
+
+
+        // Sembunyikan latar lama.
+        // Tidak menyembunyikan tombol.
+        backplates.forEach(
+
+          el => {
+
+            el.setAttribute(
+
+              "visible",
+
+              "false"
+
+            );
+
+          }
+
+        );
+
+
+
+        // Material panel kaca.
+        const material =
+          new THREE.MeshBasicMaterial({
+
+            map: texture,
+
+            transparent: true,
+
+            depthWrite: false,
+
+            side: THREE.DoubleSide,
+
+            toneMapped: false
+
+          });
+
+
+
+        // Geometri panel baru.
+        const glass = new THREE.Mesh(
+
+          new THREE.PlaneGeometry(
+            width,
+            height
+          ),
+
+          material
+
+        );
+
+
+
+        glass.position.set(
+
+          0,
+
+          0,
+
+          0.028
+
+        );
+
+
+        glass.name =
+          "IMIP_TRANSPARENT_GLASS_V34";
+
+
+        glass.renderOrder = -1;
+
+
+
+        // Pasang panel tanpa mengubah
+        // koordinat tombol atau model.
+        board.object3D.add(glass);
+
+
+
+        // =====================================
+        // MODERNISASI BIDANG KECIL
+        // =====================================
+
+        shapes.forEach(
+
+          el => {
+
+
+            if (
+
+              backplates.includes(el) ||
+
+              el.classList.contains(
+                "clickable"
+              )
+
+            ) {
+
+              return;
+            }
+
+
+
+            const color = String(
+
+              el.getAttribute("color") || ""
+
+            ).toUpperCase();
+
+
+
+            const w = Number(
+
+              el.getAttribute("width")
+
+            );
+
+
+            const h = Number(
+
+              el.getAttribute("height")
+
+            );
+
+
+
+            // Area model dan penjelasan:
+            // putih semi-transparan.
+            if (
+
+              [
+
+                "#E5F5DB",
+
+                "#DAEBE3",
+
+                "#F7FFF2",
+
+                "#F6FFF9"
+
+              ].includes(color)
+
+            ) {
+
+
+              el.setAttribute(
+
+                "material",
+
+                "color: #FFFFFF; " +
+
+                "transparent: true; " +
+
+                "opacity: 0.48; " +
+
+                "depthWrite: false"
+
+              );
+
+            }
+
+
+
+            // Header hijau tua modern.
+            if (
+
+              el.tagName.toLowerCase() ===
+              "a-box" &&
+
+              w > 1.2 &&
+
+              h > 0.12 &&
+
+              h < 0.24
+
+            ) {
+
+
+              el.setAttribute(
+
+                "color",
+
+                "#285440"
+
+              );
+
+            }
+
+          }
+
+        );
+
+
+
+        board.object3D.userData.imipGlassV34 =
+          true;
+
+      }
+
+
+
+      // =============================================
+      // 5. TERAPKAN KE SELURUH MODUL
+      // =============================================
+
+      function apply() {
+
+
+        // Hapus animasi naik-turun papan.
+        sectionIds.forEach(
+
+          id => {
+
+            stopDecorativeMotion(
+
+              document.getElementById(id)
+
+            );
+
+          }
+
+        );
+
+
+
+        // Belajar K3 dan Alat Industri.
+        boardIds.forEach(
+
+          id => {
+
+            polishBoard(
+
+              document.getElementById(id)
+
+            );
+
+          }
+
+        );
+
+
+
+        // Modul kuis dibuat secara dinamis.
+        // Cari papan kuis apabila tersedia.
+        [
+
+          "imipQuiz3d",
+
+          "quiz3d"
+
+        ].forEach(
+
+          id => {
+
+
+            const root =
+              document.getElementById(id);
+
+
+            if (!root) {
+              return;
+            }
+
+
+
+            const nodes = [
+
+              root,
+
+              ...root.querySelectorAll(
+                "a-entity"
+              )
+
+            ];
+
+
+
+            nodes.forEach(
+
+              node => {
+
+
+                if (
+
+                  !node.object3D ||
+
+                  node.object3D.userData.imipGlassV34
+
+                ) {
+
+                  return;
+                }
+
+
+
+                const bigPlane = [
+
+                  ...node.children
+
+                ].find(
+
+                  el =>
+
+                    el.tagName?.toLowerCase() ===
+                    "a-plane" &&
+
+                    Number(
+                      el.getAttribute("width")
+                    ) >= 1.35 &&
+
+                    Number(
+                      el.getAttribute("height")
+                    ) >= 1.25 &&
+
+                    !el.classList.contains(
+                      "clickable"
+                    )
+
+                );
+
+
+
+                if (bigPlane) {
+
+                  polishBoard(node);
+
+                }
+
+              }
+
+            );
+
+          }
+
+        );
+
+      }
+
+
+
+      // =============================================
+      // 6. INISIALISASI VISUAL AR
+      // =============================================
+
+      function setup() {
+
+
+        // Terapkan perubahan pertama kali.
+        apply();
+
+
+
+        // Terapkan kembali setelah scene siap.
+        const scene =
+          document.getElementById(
+            "arScene"
+          );
+
+
+        scene?.addEventListener(
+
+          "loaded",
+
+          apply
+
+        );
+
+
+
+        // =====================================
+        // PANTAU OBJEK DINAMIS
+        // =====================================
+
+        let queued = false;
+
+
+        const observer =
+          new MutationObserver(() => {
+
+
+            if (queued) {
+              return;
+            }
+
+
+            queued = true;
+
+
+
+            requestAnimationFrame(() => {
+
+
+              queued = false;
+
+
+              apply();
+
+            });
+
+          });
+
+
+
+        const target =
+          document.getElementById(
+            "imipTarget"
+          );
+
+
+        if (target) {
+
+          observer.observe(
+
+            target,
+
+            {
+
+              childList: true,
+
+              subtree: true
+
+            }
+
+          );
+
+        }
+
+
+
+        // Fallback untuk papan yang muncul
+        // setelah pengguna memilih menu.
+        setInterval(
+
+          apply,
+
+          2000
+
+        );
+
+      }
+
+
+
+      // =============================================
+      // 7. JALANKAN
+      // =============================================
+
+      if (
+
+        document.readyState ===
+        "loading"
+
+      ) {
+
+
+        document.addEventListener(
+
+          "DOMContentLoaded",
+
+          setup,
+
+          {
+            once: true
+          }
+
+        );
+
+
+      } else {
+
+
+        setup();
+
+      }
+
+
+    })();
+
+  </script>
+
+
+</body>
+
 </html>
