@@ -7,9 +7,9 @@
     content="width=device-width, initial-scale=1, viewport-fit=cover"
   >
   <meta name="theme-color" content="#204733">
-  <title>IMIP QUIZ | AR & IoT V39</title>
+  <title>IMIP QUIZ | AR & IoT V38</title>
 
-  <link rel="stylesheet" href="style.css?v=39">
+  <link rel="stylesheet" href="style.css?v=37">
 
   <!-- A-FRAME DAN MINDAR -->
   <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
@@ -19,9 +19,9 @@
   <script src="welcome-3d.js?v=8"></script>
   <script src="menu-3d.js?v=9"></script>
   <script src="content-3d.js?v=11"></script>
-  <script src="k3-learn-3d.js?v=40    "></script>
-  <script src="alat-learn-3d.js?v=40"></script>
-  <script src="quiz-3d.js?v=39"></script>
+  <script src="k3-learn-3d.js?v=38"></script>
+  <script src="alat-learn-3d.js?v=38"></script>
+  <script src="quiz-3d.js?v=38"></script>
 
   <style>
     html, body {
@@ -237,15 +237,16 @@
       max-height: 56dvh !important;
       overflow-y: auto !important;
     }
-    /* Kamera tetap terlihat saat belajar, kuis, dan hasil. */
-    body.imip-study-mode { background: transparent !important; }
+    /* Kamera masih diproses untuk pelacakan marker,
+       tetapi tidak terlihat saat belajar, kuis, dan hasil. */
+    body.imip-study-mode { background: #fff !important; }
     body.imip-study-mode #arScene,
     body.imip-study-mode #arScene canvas,
     body.imip-study-mode #arScene .a-canvas {
       background: transparent !important;
     }
     body.imip-study-mode video {
-      opacity: 1 !important;
+      opacity: 0 !important;
     }
     body.imip-study-mode #imipIotMonitor {
       display: none !important;
@@ -281,12 +282,11 @@
       max-width:100% !important; font-size:clamp(9px,2.5vw,11px) !important;
       line-height:1.2 !important; padding:7px 6px !important;
       overflow:hidden !important; text-overflow:ellipsis !important; }
-    /* Kamera transparan tetap aktif pada halaman belajar, soal, dan hasil. */
-    body.imip-study-mode { background:transparent !important; }
-    body.imip-study-mode video { opacity:1 !important; visibility:visible !important; }
+    /* Latar putih hanya pada halaman belajar, soal dan hasil. */
+    body.imip-study-mode { background:#fff !important; }
+    body.imip-study-mode video { opacity:0 !important; }
     body.imip-study-mode #arScene, body.imip-study-mode .a-canvas { background:transparent !important; }
     body.imip-study-mode #imipIotMonitor { display:none !important; }
-    body.imip-study-mode video, body.imip-study-mode .mindar-ui-overlay { opacity:1 !important; }
     #imipIotMonitor, #touchDock { max-width:calc(100vw - 20px) !important; }
     @media (max-width:370px) { .app-header { padding:9px 8px !important; gap:5px !important; }
       .app-header { grid-template-columns:minmax(0,1fr) minmax(0,38%) !important; } }
@@ -809,7 +809,7 @@
               shader: flat;
               color: #FFFFFF;
               transparent: true;
-              opacity: 0.98;
+              opacity: 0.66;
               side: double;
               depthWrite: false
             "
@@ -824,7 +824,7 @@
               shader: flat;
               color: #2F7950;
               transparent: true;
-              opacity: 0.00;
+              opacity: 0.12;
               side: double;
               depthWrite: false
             "
@@ -870,7 +870,7 @@
               shader: flat;
               color: #FFFFFF;
               transparent: true;
-              opacity: 0.97;
+              opacity: 0.40;
               side: double
             "
           ></a-plane>
@@ -910,7 +910,7 @@
               shader: flat;
               color: #FFFFFF;
               transparent: true;
-              opacity: 0.97;
+              opacity: 0.56;
               side: double
             "
           ></a-plane>
@@ -997,7 +997,6 @@
               baseline="center"
 
               width="0.55"
-              scale="1.04 1.04 1.04"
               wrap-count="14"
               color="#166127"
             ></a-text>
@@ -1028,7 +1027,6 @@
             baseline="center"
 
             width="0.55"
-              scale="1.04 1.04 1.04"
             color="#164B20"
           ></a-text>
 
@@ -1057,8 +1055,7 @@
             baseline="center"
 
             width="0.55"
-              scale="1.04 1.04 1.04"
-            wrap-count="14"
+            wrap-count="15"
             color="#FFFFFF"
           ></a-text>
 
@@ -1160,7 +1157,7 @@
   <script src="iot-mqtt.js?v=3"></script>
 
   <!-- =======================================================
-       V39 - BATAS UKURAN AR DAN MODE TRANSPARAN
+       V38 - BATAS UKURAN AR DAN MODE PUTIH
        Mengganti script skala paksa V36; jangan dijalankan ganda.
   ======================================================== -->
   <script id="imip-responsive-v38">
@@ -1254,23 +1251,12 @@
       if(!st||st.mesh!==mesh){st={mesh,base:holder.object3D.scale.clone(),factor:1};modelState.set(holder,st);}
       holder.object3D.updateWorldMatrix(true,true);
       const b=boxOnScreen(mesh,camera,W,H);if(!b||b.w<=0||b.h<=0)return;
-      const ratio=Math.min(1,W*.34/b.w,H*.29/b.h);
+      const ratio=Math.min(1,W*.27/b.w,H*.20/b.h);
       if(ratio < .997){st.factor=Math.max(.0001,st.factor*ratio);holder.object3D.scale.copy(st.base).multiplyScalar(st.factor);holder.object3D.updateWorldMatrix(true,true);}
-    }
-    // V39: perbesar teks navigasi papan kuis yang dibuat oleh quiz-3d.js.
-    function fixQuizNavText() {
-      for (const id of ['imipQuizPrevLabel','imipQuizHomeLabel','imipQuizNextLabel']) {
-        const el=$(id);
-        if (!el || el.dataset.imipBigNav === '1') continue;
-        el.setAttribute('width','0.60');
-        el.setAttribute('wrap-count','13');
-        el.setAttribute('scale','1.18 1.18 1.18');
-        el.dataset.imipBigNav='1';
-      }
     }
     let last=0;
     function tick(t){
-      if(t-last >= 90){last=t;mode();fixQuizNavText();
+      if(t-last >= 90){last=t;mode();
         const scene=$('arScene'),camera=scene?.camera;
         if(scene?.canvas&&camera){
           const W=scene.canvas.clientWidth||innerWidth,H=scene.canvas.clientHeight||innerHeight;
