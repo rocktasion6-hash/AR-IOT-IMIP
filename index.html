@@ -7,9 +7,9 @@
     content="width=device-width, initial-scale=1, viewport-fit=cover"
   >
   <meta name="theme-color" content="#204733">
-  <title>IMIP QUIZ | AR & IoT V38</title>
+  <title>IMIP QUIZ | AR & IoT V41</title>
 
-  <link rel="stylesheet" href="style.css?v=37">
+  <link rel="stylesheet" href="style.css?v=41">
 
   <!-- A-FRAME DAN MINDAR -->
   <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
@@ -19,9 +19,9 @@
   <script src="welcome-3d.js?v=8"></script>
   <script src="menu-3d.js?v=9"></script>
   <script src="content-3d.js?v=11"></script>
-  <script src="k3-learn-3d.js?v=38"></script>
-  <script src="alat-learn-3d.js?v=38"></script>
-  <script src="quiz-3d.js?v=38"></script>
+  <script src="k3-learn-3d.js?v=41"></script>
+  <script src="alat-learn-3d.js?v=41"></script>
+  <script src="quiz-3d.js?v=41"></script>
 
   <style>
     html, body {
@@ -187,7 +187,7 @@
       }
     }
   
-    /* ===== V38: TAMPILAN BENAR-BENAR SESUAI LAYAR HP ===== */
+    /* ===== V41: TAMPILAN SESUAI LAYAR HP ===== */
     html, body {
       width: 100% !important;
       max-width: 100% !important;
@@ -239,14 +239,14 @@
     }
     /* Kamera masih diproses untuk pelacakan marker,
        tetapi tidak terlihat saat belajar, kuis, dan hasil. */
-    body.imip-study-mode { background: #fff !important; }
+    body.imip-study-mode { background: transparent !important; }
     body.imip-study-mode #arScene,
     body.imip-study-mode #arScene canvas,
     body.imip-study-mode #arScene .a-canvas {
       background: transparent !important;
     }
     body.imip-study-mode video {
-      opacity: 0 !important;
+      opacity: 1 !important;
     }
     body.imip-study-mode #imipIotMonitor {
       display: none !important;
@@ -257,7 +257,7 @@
     }
 </style>
 
-  <style id="imip-fix-v38-css">
+  <style id="imip-fix-v41-css">
     *, *::before, *::after { box-sizing: border-box !important; }
     :root { --imip-safe-width: 100%; }
     html, body { margin:0 !important; padding:0 !important; min-width:0 !important;
@@ -283,8 +283,8 @@
       line-height:1.2 !important; padding:7px 6px !important;
       overflow:hidden !important; text-overflow:ellipsis !important; }
     /* Latar putih hanya pada halaman belajar, soal dan hasil. */
-    body.imip-study-mode { background:#fff !important; }
-    body.imip-study-mode video { opacity:0 !important; }
+    body.imip-study-mode { background:transparent !important; }
+    body.imip-study-mode video { opacity:1 !important; }
     body.imip-study-mode #arScene, body.imip-study-mode .a-canvas { background:transparent !important; }
     body.imip-study-mode #imipIotMonitor { display:none !important; }
     #imipIotMonitor, #touchDock { max-width:calc(100vw - 20px) !important; }
@@ -809,7 +809,7 @@
               shader: flat;
               color: #FFFFFF;
               transparent: true;
-              opacity: 0.66;
+              opacity: 1;
               side: double;
               depthWrite: false
             "
@@ -824,7 +824,7 @@
               shader: flat;
               color: #2F7950;
               transparent: true;
-              opacity: 0.12;
+              opacity: 0;
               side: double;
               depthWrite: false
             "
@@ -870,7 +870,7 @@
               shader: flat;
               color: #FFFFFF;
               transparent: true;
-              opacity: 0.40;
+              opacity: 1;
               side: double
             "
           ></a-plane>
@@ -888,7 +888,7 @@
             id="k3Model3d"
             k3-apd-model="type: helmet"
             position="-0.35 0.02 0.105"
-            scale="0.70 0.70 0.70"
+            scale="0.94 0.94 0.94"
           ></a-entity>
 
           <a-text
@@ -910,7 +910,7 @@
               shader: flat;
               color: #FFFFFF;
               transparent: true;
-              opacity: 0.56;
+              opacity: 1;
               side: double
             "
           ></a-plane>
@@ -996,8 +996,8 @@
               anchor="center"
               baseline="center"
 
-              width="0.55"
-              wrap-count="14"
+              width="0.51"
+              wrap-count="12"
               color="#166127"
             ></a-text>
 
@@ -1026,7 +1026,7 @@
             anchor="center"
             baseline="center"
 
-            width="0.55"
+            width="0.51"
             color="#164B20"
           ></a-text>
 
@@ -1054,8 +1054,8 @@
             anchor="center"
             baseline="center"
 
-            width="0.55"
-            wrap-count="15"
+            width="0.51"
+            wrap-count="12"
             color="#FFFFFF"
           ></a-text>
 
@@ -1149,22 +1149,22 @@
 
   <!-- LOGIKA AR -->
 
-  <script src="app.js?v=38"></script>
+  <script src="app.js?v=41"></script>
 
   <!-- MQTT CONVEYOR -->
 
   <script src="https://unpkg.com/mqtt@5.15.1/dist/mqtt.min.js"></script>
-  <script src="iot-mqtt.js?v=3"></script>
+  <script src="iot-mqtt.js?v=41"></script>
 
   <!-- =======================================================
-       V38 - BATAS UKURAN AR DAN MODE PUTIH
+       V41 - KONSISTENSI UKURAN DAN KARTU PUTIH
        Mengganti script skala paksa V36; jangan dijalankan ganda.
   ======================================================== -->
-  <script id="imip-responsive-v38">
+  <script id="imip-responsive-v41">
   (() => {
     'use strict';
-    if (window.IMIPResponsiveV38) return;
-    window.IMIPResponsiveV38 = true;
+    if (window.IMIPResponsiveV41) return;
+    window.IMIPResponsiveV41 = true;
     const THREE = window.AFRAME?.THREE;
     if (!THREE) return;
     const $ = id => document.getElementById(id);
@@ -1263,7 +1263,7 @@
           scene.object3D.updateMatrixWorld(true);camera.updateMatrixWorld(true);
           boards.forEach(b=>fitBoard(b,camera,W,H));
           scene.object3D.updateMatrixWorld(true);
-          models.forEach(m=>fitModel(m,camera,W,H));
+          // V41: ukuran GLB dinormalisasi oleh komponen loader; jangan skalakan ulang.
         }
       }
       requestAnimationFrame(tick);

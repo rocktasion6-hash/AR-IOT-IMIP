@@ -1,7 +1,7 @@
 "use strict";
 
 // =====================================================
-// IMIP QUIZ V37
+// IMIP QUIZ V41
 // KUIS K3 DAN ALAT INDUSTRI
 //
 // - 8 SOAL K3
@@ -15,9 +15,9 @@
 
 (function () {
 
-  if (window.IMIPQuizV37Loaded) return;
+  if (window.IMIPQuizV41Loaded) return;
 
-  window.IMIPQuizV37Loaded = true;
+  window.IMIPQuizV41Loaded = true;
 
   const $ = id =>
     document.getElementById(id);
@@ -28,7 +28,7 @@
   if (!THREE) {
 
     console.error(
-      "IMIP QUIZ V37: A-Frame belum dimuat."
+      "IMIP QUIZ V41: A-Frame belum dimuat."
     );
 
     return;
@@ -500,8 +500,10 @@
           value="${label}"
           position="0 -0.010 0.156"
           align="center"
+          anchor="center"
           baseline="center"
-          width="0.40"
+          width="0.47"
+          wrap-count="14"
           color="${fg}"
         ></a-text>
 
@@ -775,7 +777,7 @@
 
             position="-0.355 0.215 0.105"
 
-            scale="0.66 0.66 0.66"
+            scale="0.94 0.94 0.94"
           >
 
             <a-entity
@@ -809,7 +811,7 @@
 
             position="-0.355 0.215 0.105"
 
-            scale="0.67 0.67 0.67"
+            scale="1.00 1.00 1.00"
 
             visible="false"
           >
@@ -2058,7 +2060,7 @@
     installTouch();
 
     console.log(
-      "IMIP QUIZ V37 siap"
+      "IMIP QUIZ V41 siap"
     );
   }
 
