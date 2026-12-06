@@ -7,21 +7,21 @@
     content="width=device-width, initial-scale=1, viewport-fit=cover"
   >
   <meta name="theme-color" content="#204733">
-  <title>IMIP QUIZ | AR & IoT V42</title>
+  <title>IMIP QUIZ | AR & IoT V43</title>
 
-  <link rel="stylesheet" href="style.css?v=42">
+  <link rel="stylesheet" href="style.css?v=43">
 
   <!-- A-FRAME DAN MINDAR -->
   <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
 
   <!-- MODUL AR -->
-  <script src="welcome-3d.js?v=8"></script>
-  <script src="menu-3d.js?v=9"></script>
-  <script src="content-3d.js?v=11"></script>
-  <script src="k3-learn-3d.js?v=41"></script>
-  <script src="alat-learn-3d.js?v=41"></script>
-  <script src="quiz-3d.js?v=41"></script>
+  <script src="welcome-3d.js?v=43"></script>
+  <script src="menu-3d.js?v=43"></script>
+  <script src="content-3d.js?v=43"></script>
+  <script src="k3-learn-3d.js?v=43"></script>
+  <script src="alat-learn-3d.js?v=43"></script>
+  <script src="quiz-3d.js?v=43"></script>
 
   <style>
     html, body {
@@ -292,8 +292,8 @@
       .app-header { grid-template-columns:minmax(0,1fr) minmax(0,38%) !important; } }
   </style>
 
-  <!-- V42: hanya navbar HP dan video kamera AR -->
-  <style id="imip-mobile-camera-v42">
+  <!-- V43: navbar HP dan latar kamera tetap transparan -->
+  <style id="imip-mobile-camera-v43">
     html, body {
       background: transparent !important;
       overflow-x: hidden !important;
@@ -1233,126 +1233,98 @@
 
   <!-- LOGIKA AR -->
 
-  <script src="app.js?v=41"></script>
+  <script src="app.js?v=43"></script>
 
   <!-- MQTT CONVEYOR -->
 
   <script src="https://unpkg.com/mqtt@5.15.1/dist/mqtt.min.js"></script>
-  <script src="iot-mqtt.js?v=41"></script>
+  <script src="iot-mqtt.js?v=43"></script>
 
   <!-- =======================================================
        V41 - KONSISTENSI UKURAN DAN KARTU PUTIH
        Mengganti script skala paksa V36; jangan dijalankan ganda.
   ======================================================== -->
-  <script id="imip-responsive-v41">
+  <script id="imip-responsive-v43">
   (() => {
     'use strict';
-    if (window.IMIPResponsiveV41) return;
-    window.IMIPResponsiveV41 = true;
-    const THREE = window.AFRAME?.THREE;
-    if (!THREE) return;
+    if (window.IMIPResponsiveV43) return;
+    window.IMIPResponsiveV43 = true;
     const $ = id => document.getElementById(id);
-    const boards = [
-      { id:'k3Learn3d', w:1.53, h:1.44 },
-      { id:'imipAlatBoard', w:1.53, h:1.44 },
-      { id:'imipQuiz3d', w:1.55, h:1.91 },
-      { id:'content3d', w:1.20, h:1.92 }
+    const THREE = window.AFRAME && AFRAME.THREE;
+    if (!THREE) return;
+    const SPECS = [
+      {id:'k3Learn3d',w:1.53,h:1.44},
+      {id:'imipAlatBoard',w:1.53,h:1.44},
+      {id:'imipQuiz3d',w:1.55,h:1.91},
+      {id:'content3d',w:1.20,h:1.92}
     ];
-    const models = [
-      { holder:'k3Model3d', child:'k3Model3d', comp:'k3-apd-model' },
-      { holder:'alatObject', child:'alatObject', comp:'imip-alat-glb' },
-      { holder:'imipQuizAPDGroup', child:'imipQuizAPD', comp:'k3-apd-model' },
-      { holder:'imipQuizAlatGroup', child:'imipQuizAlat', comp:'imip-alat-glb' }
-    ];
-    const boardState=new WeakMap(), modelState=new WeakMap();
-    function showing(el) {
+    const scaleStates = new WeakMap();
+    function isVisible(el) {
       if (!el || !el.isConnected) return false;
-      for (let cur=el; cur;cur=cur.parentElement) {
-        if (cur.object3D && cur.object3D.visible === false) return false;
-        if (cur.getAttribute?.('visible') === false || cur.getAttribute?.('visible') === 'false') return false;
-        if (cur.id === 'arScene') break;
+      for(let node=el;node;node=node.parentElement){
+        if(node.getAttribute?.('visible') === false || node.getAttribute?.('visible') === 'false') return false;
+        if(node.object3D?.visible === false) return false;
+        if(node.id==='arScene') break;
       }
       return true;
     }
-    function inStudy() {
-      const screen=(typeof state!=='undefined' && state) ? state.screen : '';
-      return ['learn','quiz','result','alat3d','quiz3d'].includes(screen) ||
-        ['k3Learn3d','imipAlatBoard','imipQuiz3d','content3d'].some(id=>showing($(id)));
-    }
-    function mode() {
-      const studying=inStudy();
-      document.body.classList.toggle('imip-study-mode',studying);
-      const monitor=$('imipIotMonitor'); if(monitor) monitor.style.visibility=studying?'hidden':'';
-      const header=document.querySelector('.app-header');
-      if(header) { header.style.left='0';header.style.right='0'; }
-      const quiz=$('imipQuiz3d'), result=$('imipResultGroup');
-      // Seluruh model, termasuk mesh dari GLB async, tidak boleh muncul pada hasil.
-      if (showing(quiz) && showing(result)) {
-        for(const id of ['imipQuizAPDGroup','imipQuizAlatGroup','imipQuizObjectName']) {
-          const el=$(id); if(el) {el.setAttribute('visible',false);if(el.object3D)el.object3D.visible=false;}
-        }
+    function updateUI(){
+      const screen = typeof state !== 'undefined' && state ? state.screen : '';
+      const study = ['learn','quiz','result','alat3d','quiz3d'].includes(screen) ||
+        SPECS.some(spec=>isVisible($(spec.id)));
+      document.body.classList.toggle('imip-study-mode',study);
+      const monitor=$('imipIotMonitor');
+      if(monitor) monitor.style.display=study?'none':'';
+      // Model 3D is nested in question group, which must be completely hidden in results.
+      const result=$('imipResultGroup'),board=$('imipQuiz3d');
+      if(isVisible(result)&&isVisible(board)){
+        const question=$('imipQuestionGroup');
+        if(question){question.setAttribute('visible',false);question.object3D.visible=false;}
+        ['imipQuizAPDGroup','imipQuizAlatGroup','imipQuizObjectName'].forEach(id=>{
+          const el=$(id);if(el){el.setAttribute('visible',false);el.object3D.visible=false;}
+        });
       }
     }
-    function boxOnScreen(object, camera, W,H) {
-      const b=new THREE.Box3().setFromObject(object);
-      if(b.isEmpty()) return null;
-      let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;
-      for(const x of [b.min.x,b.max.x]) for(const y of [b.min.y,b.max.y]) for(const z of [b.min.z,b.max.z]) {
-        const v=new THREE.Vector3(x,y,z).project(camera);
-        if(!Number.isFinite(v.x)||!Number.isFinite(v.y)||v.z < -1||v.z > 1)return null;
-        minX=Math.min(minX,v.x);maxX=Math.max(maxX,v.x);minY=Math.min(minY,v.y);maxY=Math.max(maxY,v.y);
-      }
-      return {w:(maxX-minX)*W/2,h:(maxY-minY)*H/2};
-    }
-    function cornersOnScreen(el,w,h,camera,W,H) {
-      let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;
+    function projected(el,w,h,camera,W,H){
+      let loX=Infinity,hiX=-Infinity,loY=Infinity,hiY=-Infinity;
       for(const x of [-w/2,w/2])for(const y of [-h/2,h/2]){
         const v=new THREE.Vector3(x,y,0).applyMatrix4(el.object3D.matrixWorld).project(camera);
         if(!Number.isFinite(v.x)||!Number.isFinite(v.y)||v.z < -1||v.z > 1)return null;
-        minX=Math.min(minX,v.x);maxX=Math.max(maxX,v.x);minY=Math.min(minY,v.y);maxY=Math.max(maxY,v.y);
+        loX=Math.min(loX,v.x);hiX=Math.max(hiX,v.x);
+        loY=Math.min(loY,v.y);hiY=Math.max(hiY,v.y);
       }
-      return {w:(maxX-minX)*W/2,h:(maxY-minY)*H/2};
+      return {w:(hiX-loX)*W/2,h:(hiY-loY)*H/2};
     }
-    function fitBoard(spec,camera,W,H) {
-      const el=$(spec.id);if(!showing(el))return;
-      let st=boardState.get(el);
-      if(!st){st={base:el.object3D.scale.clone(),factor:1};boardState.set(el,st);}
-      const obj=el.object3D;
-      // Jangan reset ke skala besar pada setiap frame; hanya perkecil bila diperlukan.
-      obj.updateWorldMatrix(true,true);
-      const b=cornersOnScreen(el,spec.w,spec.h,camera,W,H);if(!b||b.w<=0||b.h<=0)return;
-      const ratio=Math.min(1,W*.90/b.w,H*.68/b.h);
-      if(ratio < .997){st.factor=Math.max(.03,st.factor*ratio);obj.scale.copy(st.base).multiplyScalar(st.factor);obj.updateWorldMatrix(true,true);}
-    }
-    function fitModel(spec,camera,W,H) {
-      const holder=$(spec.holder),child=$(spec.child);
-      if(!showing(holder)||!child)return;
-      const component=child.components?.[spec.comp];
-      const model=component?.modelEntity || component?.currentModel;
-      const mesh=model?.getObject3D?.('mesh');if(!mesh)return;
-      let st=modelState.get(holder);
-      // Reset saat objek GLB diganti, bukan saat kamera/marker bergerak.
-      if(!st||st.mesh!==mesh){st={mesh,base:holder.object3D.scale.clone(),factor:1};modelState.set(holder,st);}
-      holder.object3D.updateWorldMatrix(true,true);
-      const b=boxOnScreen(mesh,camera,W,H);if(!b||b.w<=0||b.h<=0)return;
-      const ratio=Math.min(1,W*.27/b.w,H*.20/b.h);
-      if(ratio < .997){st.factor=Math.max(.0001,st.factor*ratio);holder.object3D.scale.copy(st.base).multiplyScalar(st.factor);holder.object3D.updateWorldMatrix(true,true);}
+    function fit(spec,camera,W,H){
+      const el=$(spec.id);if(!isVisible(el))return;
+      let st=scaleStates.get(el);
+      if(!st){st={base:el.object3D.scale.clone(),factor:1};scaleStates.set(el,st);}
+      const b=projected(el,spec.w,spec.h,camera,W,H);
+      if(!b||b.w<=0||b.h<=0)return;
+      // Compute from the current scale and allow return to baseline as marker recedes.
+      const allowed=Math.min(1,st.factor*(W*.90/b.w),(st.factor)*(H*.72/b.h));
+      const next=Math.max(.13,allowed);
+      if(Math.abs(next-st.factor)>.002){
+        st.factor += (next-st.factor)*.22;
+        el.object3D.scale.copy(st.base).multiplyScalar(st.factor);
+        el.object3D.updateWorldMatrix(true,true);
+      }
     }
     let last=0;
-    function tick(t){
-      if(t-last >= 90){last=t;mode();
+    function tick(time){
+      if(time-last>90){
+        last=time;updateUI();
         const scene=$('arScene'),camera=scene?.camera;
         if(scene?.canvas&&camera){
-          const W=scene.canvas.clientWidth||innerWidth,H=scene.canvas.clientHeight||innerHeight;
+          const W=scene.canvas.clientWidth||window.innerWidth;
+          const H=scene.canvas.clientHeight||window.innerHeight;
           scene.object3D.updateMatrixWorld(true);camera.updateMatrixWorld(true);
-          boards.forEach(b=>fitBoard(b,camera,W,H));
-          scene.object3D.updateMatrixWorld(true);
-          // V41: ukuran GLB dinormalisasi oleh komponen loader; jangan skalakan ulang.
+          SPECS.forEach(spec=>fit(spec,camera,W,H));
         }
       }
       requestAnimationFrame(tick);
     }
-    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>requestAnimationFrame(tick),{once:true});
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',()=>requestAnimationFrame(tick),{once:true});
     else requestAnimationFrame(tick);
   })();
   </script>
