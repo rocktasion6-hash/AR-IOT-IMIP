@@ -19,8 +19,8 @@
   <script src="welcome-3d.js?v=8"></script>
   <script src="menu-3d.js?v=9"></script>
   <script src="content-3d.js?v=11"></script>
-  <script src="k3-learn-3d.js?v=38"></script>
-  <script src="alat-learn-3d.js?v=38"></script>
+  <script src="k3-learn-3d.js?v=40"></script>
+  <script src="alat-learn-3d.js?v=40"></script>
   <script src="quiz-3d.js?v=39"></script>
 
   <style>
@@ -809,7 +809,7 @@
               shader: flat;
               color: #FFFFFF;
               transparent: true;
-              opacity: 0.66;
+              opacity: 0.98;
               side: double;
               depthWrite: false
             "
@@ -824,7 +824,7 @@
               shader: flat;
               color: #2F7950;
               transparent: true;
-              opacity: 0.12;
+              opacity: 0.00;
               side: double;
               depthWrite: false
             "
@@ -870,7 +870,7 @@
               shader: flat;
               color: #FFFFFF;
               transparent: true;
-              opacity: 0.40;
+              opacity: 0.97;
               side: double
             "
           ></a-plane>
@@ -910,7 +910,7 @@
               shader: flat;
               color: #FFFFFF;
               transparent: true;
-              opacity: 0.56;
+              opacity: 0.97;
               side: double
             "
           ></a-plane>
@@ -996,9 +996,9 @@
               anchor="center"
               baseline="center"
 
-              width="0.66"
-              scale="1.18 1.18 1.18"
-              wrap-count="13"
+              width="0.55"
+              scale="1.04 1.04 1.04"
+              wrap-count="14"
               color="#166127"
             ></a-text>
 
@@ -1027,8 +1027,8 @@
             anchor="center"
             baseline="center"
 
-            width="0.66"
-              scale="1.18 1.18 1.18"
+            width="0.55"
+              scale="1.04 1.04 1.04"
             color="#164B20"
           ></a-text>
 
@@ -1056,9 +1056,9 @@
             anchor="center"
             baseline="center"
 
-            width="0.66"
-              scale="1.18 1.18 1.18"
-            wrap-count="13"
+            width="0.55"
+              scale="1.04 1.04 1.04"
+            wrap-count="14"
             color="#FFFFFF"
           ></a-text>
 
@@ -1254,7 +1254,7 @@
       if(!st||st.mesh!==mesh){st={mesh,base:holder.object3D.scale.clone(),factor:1};modelState.set(holder,st);}
       holder.object3D.updateWorldMatrix(true,true);
       const b=boxOnScreen(mesh,camera,W,H);if(!b||b.w<=0||b.h<=0)return;
-      const ratio=Math.min(1,W*.27/b.w,H*.20/b.h);
+      const ratio=Math.min(1,W*.34/b.w,H*.29/b.h);
       if(ratio < .997){st.factor=Math.max(.0001,st.factor*ratio);holder.object3D.scale.copy(st.base).multiplyScalar(st.factor);holder.object3D.updateWorldMatrix(true,true);}
     }
     // V39: perbesar teks navigasi papan kuis yang dibuat oleh quiz-3d.js.
