@@ -2,269 +2,399 @@
 "use strict";
 
 // =====================================================
-// IMIP QUIZ V33
-// KUIS ALAT INDUSTRI IMIP + KUIS K3
-// Pilihan A/B/C/D langsung di papan AR.
-// Jawaban dapat diganti sebelum SOAL LANJUT.
+// IMIP QUIZ V36
+// KUIS K3 DAN ALAT INDUSTRI
+//
+// - 8 SOAL K3
+// - 10 SOAL ALAT INDUSTRI
+// - LATAR PUTIH SOLID
+// - MODEL 3D LEBIH KECIL
+// - SEBELUM / MENU / SESUDAH
+// - NILAI TIDAK DIHITUNG GANDA
+// - HASIL TANPA MODEL 3D
 // =====================================================
 
 (function () {
 
-  // =================================================
-  // 1. DATA SOAL
-  // =================================================
+  if (window.IMIPQuizV36Loaded) return;
+
+  window.IMIPQuizV36Loaded = true;
+
+  const $ = id =>
+    document.getElementById(id);
+
+  const THREE =
+    window.AFRAME?.THREE;
+
+  if (!THREE) {
+
+    console.error(
+      "IMIP QUIZ V36: A-Frame belum dimuat."
+    );
+
+    return;
+  }
+
+
+  // ===================================================
+  // 1. BANK SOAL
+  // ===================================================
 
   const DATA = {
 
-    // KUIS K3 TETAP 8 SOAL
+    // ================================================
+    // KUIS K3 - 8 SOAL
+    // ================================================
+
     k3: [
+
       {
         model: "helmet",
-        question: "Apa yang diperiksa sebelum memakai helm keselamatan?",
+
+        question:
+          "Apa yang diperiksa sebelum memakai helm keselamatan?",
+
         options: [
           "Retakan dan suspensi helm",
           "Warna cat helm saja",
           "Jumlah stiker pada helm",
           "Merek sarung tangan"
         ],
+
         correct: 0
       },
+
       {
         model: "harness",
-        question: "Apa yang diperiksa sebelum memakai full-body harness?",
+
+        question:
+          "Apa yang diperiksa sebelum memakai full-body harness?",
+
         options: [
           "Warna tali pengikat",
           "Webbing, jahitan, dan pengait",
           "Merek helm keselamatan",
           "Jumlah kantong rompi"
         ],
+
         correct: 1
       },
+
       {
         model: "goggles",
-        question: "Kacamata pelindung dipilih berdasarkan apa?",
+
+        question:
+          "Kacamata pelindung dipilih berdasarkan apa?",
+
         options: [
           "Warna gagangnya saja",
           "Harga pembeliannya",
           "Jenis bahaya terhadap mata",
           "Warna sepatu pekerja"
         ],
+
         correct: 2
       },
+
       {
         model: "respirator",
-        question: "Apa yang penting saat memilih respirator kerja?",
+
+        question:
+          "Apa yang penting saat memilih respirator kerja?",
+
         options: [
           "Bentuk yang paling menarik",
           "Ukuran terbesar untuk semua orang",
           "Filter apa pun selalu cocok",
           "Jenis filter dan kecocokan wajah"
         ],
+
         correct: 3
       },
+
       {
         model: "gloves",
-        question: "Apa dasar memilih sarung tangan pelindung?",
+
+        question:
+          "Apa dasar memilih sarung tangan pelindung?",
+
         options: [
           "Risiko dan jenis pekerjaan",
           "Warna sarung tangan",
           "Harga paling rendah",
-          "Ukuran yang paling besar"
+          "Ukuran paling besar"
         ],
+
         correct: 0
       },
+
       {
         model: "boots",
-        question: "Apa yang perlu diperiksa pada sepatu keselamatan?",
+
+        question:
+          "Apa yang perlu diperiksa pada sepatu keselamatan?",
+
         options: [
           "Kotak kemasannya",
           "Kondisi sol dan pelindung kaki",
           "Warna tali sepatu",
           "Jumlah tulisan pada sepatu"
         ],
+
         correct: 1
       },
+
       {
         model: "vest",
-        question: "Apa fungsi pita reflektif pada rompi?",
+
+        question:
+          "Apa fungsi pita reflektif pada rompi?",
+
         options: [
           "Menyaring debu kerja",
           "Mencegah benturan kepala",
           "Membantu pekerja terlihat",
           "Mengurangi kebisingan"
         ],
+
         correct: 2
       },
+
       {
         model: "earmuffs",
-        question: "Bagaimana agar ear muff bekerja dengan baik?",
+
+        question:
+          "Bagaimana agar ear muff bekerja dengan baik?",
+
         options: [
           "Melepas bantalan telinga",
           "Menggunakan satu sisi saja",
           "Memilih berdasarkan warna",
           "Tipe sesuai kebisingan dan pas di telinga"
         ],
+
         correct: 3
       }
     ],
 
+
+    // ================================================
     // KUIS ALAT INDUSTRI - 10 SOAL
-    alat: [
+    // ================================================
+
+    pp: [
+
       {
         model: "excavator",
-        name: "EXCAVATOR",
-        question: "Untuk pekerjaan apa excavator terutama digunakan?",
+
+        question:
+          "Apa fungsi utama excavator pada pekerjaan industri?",
+
         options: [
           "Menggali dan memindahkan material",
-          "Mengukur suhu tungku",
-          "Mengangkut pekerja",
-          "Menyalurkan gas buang"
+          "Mengukur suhu motor",
+          "Menyaring gas buang",
+          "Memotong lembaran baja"
         ],
+
         correct: 0
       },
+
       {
         model: "conveyor",
-        name: "CONVEYOR",
-        question: "Apa bahaya utama saat bekerja dekat conveyor bergerak?",
+
+        question:
+          "Bagian conveyor manakah yang perlu dihindari saat beroperasi?",
+
         options: [
-          "Cahaya reflektor",
-          "Terjepit bagian bergerak",
-          "Beban tergantung",
-          "Gas buang cerobong"
+          "Permukaan label alat",
+          "Titik jepit dan bagian sabuk bergerak",
+          "Panel petunjuk tertutup",
+          "Rangka yang sudah diisolasi"
         ],
+
         correct: 1
       },
+
       {
         model: "loader",
-        name: "WHEEL LOADER",
-        question: "Alat apa pada wheel loader yang digunakan untuk memuat material?",
+
+        question:
+          "Apa bahaya yang perlu diperhatikan saat wheel loader bergerak?",
+
         options: [
-          "Garpu forklift",
-          "Kait derek",
-          "Bucket depan",
-          "Pipa cerobong"
+          "Cahaya monitor",
+          "Warna bucket",
+          "Titik buta dan lintasan kendaraan",
+          "Jumlah stiker unit"
         ],
+
         correct: 2
       },
+
       {
         model: "crane",
-        name: "CRANE",
-        question: "Tindakan aman saat crane mengangkat beban adalah?",
+
+        question:
+          "Ketika crane mengangkat beban, tindakan aman adalah ...",
+
         options: [
-          "Berjalan di bawah beban",
-          "Menarik beban dengan tangan",
-          "Masuk ke zona angkat",
-          "Menjauhi beban tergantung"
+          "Berdiri di bawah beban",
+          "Mendekati kait bergerak",
+          "Melewati zona pengangkatan",
+          "Menjauhi area di bawah beban tergantung"
         ],
+
         correct: 3
       },
+
       {
         model: "furnace",
-        name: "TUNGKU / FURNACE",
-        question: "Bahaya khas di sekitar tungku industri adalah?",
+
+        question:
+          "Risiko utama di sekitar tungku industri adalah ...",
+
         options: [
           "Panas ekstrem dan percikan",
-          "Tepi kertas tajam",
-          "Terpeleset di salju",
-          "Silau layar komputer"
+          "Kebisingan keyboard",
+          "Perubahan warna label",
+          "Getaran mouse"
         ],
+
         correct: 0
       },
+
       {
         model: "boomtruck",
-        name: "BOOM TRUCK",
-        question: "Apa yang perlu dipastikan sebelum boom truck mengangkat beban?",
+
+        question:
+          "Apa yang diperiksa sebelum boom truck mengangkat beban?",
+
         options: [
-          "Warna kabin sudah dicuci",
-          "Penopang dan area kerja aman",
-          "Bak truk selalu terbuka",
-          "Semua pekerja mendekat"
+          "Warna kabin",
+          "Penopang dan area pengangkatan",
+          "Jumlah kaca spion saja",
+          "Merek ban semata"
         ],
+
         correct: 1
       },
+
       {
         model: "cerobong",
-        name: "CEROBONG ASAP",
-        question: "Apa fungsi utama cerobong pada fasilitas industri?",
+
+        question:
+          "Apa fungsi utama cerobong asap pada fasilitas industri?",
+
         options: [
-          "Mengangkat material curah",
-          "Memindahkan beban",
-          "Menyalurkan gas buang",
-          "Menyimpan APD"
+          "Menaikkan RPM conveyor",
+          "Mengangkut bahan baku",
+          "Menyalurkan gas buang ke titik pelepasan",
+          "Menyimpan alat pengangkat"
         ],
+
         correct: 2
       },
+
       {
         model: "dumptruck",
-        name: "DUMP TRUCK",
-        question: "Saat dump truck menurunkan material, apa yang penting diperhatikan?",
+
+        question:
+          "Apa yang perlu diperhatikan saat dump truck menurunkan material?",
+
         options: [
-          "Warna cat kendaraan",
-          "Jumlah lampu kabin",
-          "Tinggi pintu gudang",
-          "Kestabilan permukaan tanah"
+          "Warna cat bak",
+          "Jumlah roda cadangan",
+          "Arah sinar lampu",
+          "Kestabilan kendaraan dan area sekitar"
         ],
+
         correct: 3
       },
+
       {
         model: "forklift",
-        name: "FORKLIFT",
-        question: "Apa yang harus diperhatikan ketika forklift mengangkat muatan?",
+
+        question:
+          "Apa pertimbangan penting saat forklift membawa muatan?",
+
         options: [
-          "Kapasitas dan kestabilan muatan",
-          "Warna garpu forklift",
-          "Jumlah kursi penumpang",
-          "Panjang cerobong"
+          "Kapasitas angkat dan kestabilan muatan",
+          "Warna seragam pengemudi",
+          "Jenis wallpaper kabin",
+          "Jumlah aksesori pada forklift"
         ],
+
         correct: 0
       },
+
       {
         model: "bulldozer",
-        name: "BULLDOZER",
-        question: "Apa fungsi blade di bagian depan bulldozer?",
+
+        question:
+          "Saat bulldozer bekerja, bahaya yang perlu diperhatikan adalah ...",
+
         options: [
-          "Menyaring udara",
-          "Mendorong dan meratakan material",
-          "Mengangkat orang",
-          "Mengukur suhu tungku"
+          "Jumlah tulisan unit",
+          "Titik buta dan kondisi lereng",
+          "Warna pegangan pintu",
+          "Merek monitor operator"
         ],
+
         correct: 1
       }
     ]
+
   };
 
 
-  // =================================================
-  // 2. STATUS KUIS
-  // =================================================
+  // ===================================================
+  // 2. STATE KUIS
+  // ===================================================
 
   const quiz = {
+
     category: null,
+
     index: 0,
-    selected: null,
-    score: 0,
+
+    answers: [],
+
     phase: "off"
+
   };
 
-  const $ = id =>
-    document.getElementById(id);
 
-  function setVisible(id, value) {
-    const element = $(id);
+  let lastTouchAt = 0;
 
-    if (element) {
-      element.setAttribute(
+  let lastTouchAction = "";
+
+
+  // ===================================================
+  // 3. FUNGSI BANTUAN
+  // ===================================================
+
+  function visible(id, show) {
+
+    const el = $(id);
+
+    if (el) {
+
+      el.setAttribute(
         "visible",
-        Boolean(value)
+        !!show
       );
     }
   }
 
-  function setText(id, value) {
-    const element = $(id);
 
-    if (element) {
-      element.setAttribute(
+  function txt(id, value) {
+
+    const el = $(id);
+
+    if (el) {
+
+      el.setAttribute(
         "value",
         String(value)
       );
@@ -272,17 +402,146 @@
   }
 
 
-  // =================================================
-  // 3. MEMBUAT PAPAN KUIS AR
-  // =================================================
+  function color(id, value) {
+
+    const el = $(id);
+
+    if (el) {
+
+      el.setAttribute(
+        "color",
+        value
+      );
+    }
+  }
+
+
+  function currentData() {
+
+    return DATA[quiz.category] || [];
+  }
+
+
+  function selected() {
+
+    return quiz.answers[quiz.index] ?? null;
+  }
+
+
+  // Hitung nilai dari jawaban terakhir setiap soal.
+  // Aman saat pengguna kembali dan mengubah jawaban.
+
+  function score() {
+
+    return currentData().reduce(
+      (sum, item, i) => {
+
+        return sum + (
+          quiz.answers[i] === item.correct
+            ? 1
+            : 0
+        );
+
+      },
+      0
+    );
+  }
+
+
+  function updateAppState() {
+
+    if (
+      typeof state === "undefined"
+    ) {
+      return;
+    }
+
+    state.screen = "quiz3d";
+
+    state.category = quiz.category;
+
+    state.questionIndex = quiz.index;
+
+    state.selectedAnswer = selected();
+
+    state.score = score();
+  }
+
+
+  // ===================================================
+  // 4. TEMPLATE TOMBOL NAVIGASI
+  // ===================================================
+
+  function navButton(
+    id,
+    x,
+    label,
+    bg,
+    fg
+  ) {
+
+    return `
+
+      <a-entity
+        id="${id}Group"
+        position="${x} -0.770 0"
+      >
+
+        <a-box
+          id="${id}Face"
+          position="0 0 0.120"
+          width="0.425"
+          height="0.178"
+          depth="0.024"
+          color="${bg}"
+        ></a-box>
+
+        <a-text
+          id="${id}Label"
+          value="${label}"
+          position="0 -0.010 0.156"
+          align="center"
+          baseline="center"
+          width="0.40"
+          color="${fg}"
+        ></a-text>
+
+        <a-plane
+          id="${id}Hit"
+          position="0 0 0.197"
+          width="0.445"
+          height="0.204"
+
+          material="
+            shader: flat;
+            transparent: true;
+            opacity: 0.001;
+            depthWrite: false;
+            side: double
+          "
+        ></a-plane>
+
+      </a-entity>
+
+    `;
+  }
+
+
+  // ===================================================
+  // 5. MEMBUAT PAPAN KUIS
+  // ===================================================
 
   function buildBoard() {
 
     const target = $("imipTarget");
 
-    if (!target || $("imipQuiz3d")) {
+    if (
+      !target ||
+      $("imipQuiz3d")
+    ) {
       return;
     }
+
 
     const board =
       document.createElement("a-entity");
@@ -299,776 +558,886 @@
       "false"
     );
 
+
+    // =========================================
+    // PILIHAN JAWABAN A, B, C, D
+    // =========================================
+
+    const choices = [0, 1, 2, 3]
+      .map(i => {
+
+        const x =
+          i % 2 === 0
+            ? -0.355
+            : 0.355;
+
+        const y =
+          i < 2
+            ? -0.306
+            : -0.520;
+
+
+        return `
+
+          <a-entity
+            id="imipChoice${i}"
+            position="${x} ${y} 0"
+          >
+
+            <a-box
+              id="imipChoiceFace${i}"
+              position="0 0 0.112"
+              width="0.672"
+              height="0.182"
+              depth="0.012"
+              color="#F0F6F1"
+            ></a-box>
+
+            <a-text
+              id="imipChoiceLetter${i}"
+              value="${"ABCD"[i]}"
+
+              position="-0.285 0 0.141"
+
+              align="center"
+              baseline="center"
+
+              width="0.25"
+              color="#2A6545"
+            ></a-text>
+
+            <a-text
+              id="imipChoiceText${i}"
+              value="Jawaban"
+
+              position="-0.230 0 0.142"
+
+              align="left"
+              anchor="left"
+              baseline="center"
+
+              width="0.50"
+              wrap-count="23"
+
+              color="#244936"
+            ></a-text>
+
+            <a-plane
+              id="imipChoiceHit${i}"
+
+              position="0 0 0.193"
+
+              width="0.690"
+              height="0.204"
+
+              material="
+                shader: flat;
+                transparent: true;
+                opacity: 0.001;
+                depthWrite: false;
+                side: double
+              "
+            ></a-plane>
+
+          </a-entity>
+
+        `;
+      })
+      .join("");
+
+
+    // =========================================
+    // HTML PAPAN KUIS 3D
+    // =========================================
+
     board.innerHTML = `
 
-      <a-entity
-        id="imipQuizFloat"
-        animation__float="
-          property: position;
-          from: 0 0 0;
-          to: 0 0.010 0;
-          dir: alternate;
-          dur: 2600;
-          loop: true;
-          easing: easeInOutSine">
+      <a-entity id="imipQuizFloat">
 
-        <!-- PAPAN HIJAU -->
-        <a-box
-          position="0 0 -0.036"
-          width="1.53"
-          height="1.86"
-          depth="0.080"
-          color="#045B12">
-        </a-box>
+        <!-- LATAR PUTIH SOLID -->
 
-        <!-- BINGKAI ORANYE -->
-        <a-box
-          position="0 0 -0.003"
-          width="1.49"
-          height="1.82"
-          depth="0.046"
-          color="#FD9802">
-        </a-box>
-
-        <!-- LATAR PUTIH -->
         <a-plane
-          position="0 0 0.029"
-          width="1.44"
-          height="1.77"
-          color="#FFFFFF">
-        </a-plane>
+          id="imipQuizWhite"
+
+          position="0 0 0.025"
+
+          width="1.49"
+          height="1.84"
+
+          material="
+            shader: flat;
+            color: #FFFFFF;
+            transparent: false;
+            side: double
+          "
+        ></a-plane>
+
+        <!-- BINGKAI TIPIS -->
+
+        <a-plane
+          position="0 0 0.024"
+
+          width="1.52"
+          height="1.87"
+
+          material="
+            shader: flat;
+            color: #315E45;
+            side: double
+          "
+        ></a-plane>
+
 
         <!-- HEADER -->
+
         <a-box
-          position="0 0.742 0.062"
-          width="1.42"
-          height="0.175"
-          depth="0.035"
-          color="#058901">
-        </a-box>
+          position="0 0.750 0.056"
+
+          width="1.43"
+          height="0.155"
+          depth="0.020"
+
+          color="#285440"
+        ></a-box>
 
         <a-text
           id="imipQuizHeading"
-          value="LATIHAN SOAL K3"
-          position="0 0.721 0.092"
+
+          value="LATIHAN SOAL"
+
+          position="0 0.728 0.085"
+
           align="center"
-          width="1.20"
-          color="#FFFFFF">
-        </a-text>
+
+          width="1.18"
+          color="#FFFFFF"
+        ></a-text>
 
         <a-text
           id="imipQuizCount"
+
           value="SOAL 1 / 8"
-          position="0 0.618 0.079"
+
+          position="0 0.616 0.090"
+
           align="center"
+
           width="0.78"
-          color="#058901">
-        </a-text>
+          color="#2C6244"
+        ></a-text>
 
 
-        <!-- AREA MODEL DI SEBELAH KIRI -->
-        <a-box
-          position="-0.355 0.215 0.051"
-          width="0.65"
-          height="0.64"
-          depth="0.034"
-          color="#E5F5DB">
-        </a-box>
+        <!-- =================================
+             ISI SOAL
+        ================================= -->
 
-        <a-plane
-          position="-0.355 -0.034 0.075"
-          width="0.54"
-          height="0.024"
-          color="#86D101">
-        </a-plane>
+        <a-entity id="imipQuestionGroup">
+
+          <!-- PANEL MODEL -->
+
+          <a-plane
+            position="-0.355 0.205 0.051"
+
+            width="0.665"
+            height="0.625"
+
+            color="#F3F7F4"
+          ></a-plane>
+
+          <!-- PANEL PERTANYAAN -->
+
+          <a-plane
+            position="0.355 0.205 0.051"
+
+            width="0.665"
+            height="0.625"
+
+            color="#F3F7F4"
+          ></a-plane>
+
+          <!-- GARIS AKSEN -->
+
+          <a-plane
+            position="0.018 0.205 0.060"
+
+            width="0.012"
+            height="0.53"
+
+            color="#85C650"
+          ></a-plane>
 
 
-        <!-- MODEL GLB KUIS K3 -->
-        <a-entity
-          id="imipQuizAPDGroup"
-          position="-0.355 0.215 0.222">
+          <!-- =================================
+               MODEL 3D K3
+          ================================= -->
 
           <a-entity
-            animation__turn="
-              property: rotation;
-              from: 0 0 0;
-              to: 0 360 0;
-              dur: 11000;
-              loop: true;
-              easing: linear">
+            id="imipQuizAPDGroup"
+
+            position="-0.355 0.215 0.22"
+
+            scale="0.66 0.66 0.66"
+          >
 
             <a-entity
-              id="imipQuizAPD"
-              k3-apd-model="type: helmet">
+              animation__turn="
+                property: rotation;
+                from: 0 0 0;
+                to: 0 360 0;
+                dur: 13000;
+                loop: true;
+                easing: linear
+              "
+            >
+
+              <a-entity
+                id="imipQuizAPD"
+
+                k3-apd-model="type: helmet"
+              ></a-entity>
+
             </a-entity>
 
           </a-entity>
+
+
+          <!-- =================================
+               MODEL 3D ALAT INDUSTRI
+          ================================= -->
+
+          <a-entity
+            id="imipQuizAlatGroup"
+
+            position="-0.355 0.215 0.22"
+
+            scale="0.67 0.67 0.67"
+
+            visible="false"
+          >
+
+            <a-entity
+              animation__turn="
+                property: rotation;
+                from: 0 0 0;
+                to: 0 360 0;
+                dur: 16000;
+                loop: true;
+                easing: linear
+              "
+            >
+
+              <a-entity
+                id="imipQuizAlat"
+
+                imip-alat-glb="type: excavator"
+              ></a-entity>
+
+            </a-entity>
+
+          </a-entity>
+
+
+          <!-- NAMA MODEL -->
+
+          <a-text
+            id="imipQuizObjectName"
+
+            value="MODEL 3D"
+
+            position="-0.355 -0.139 0.090"
+
+            align="center"
+
+            width="0.56"
+            wrap-count="24"
+
+            color="#285440"
+          ></a-text>
+
+
+          <!-- KATEGORI -->
+
+          <a-text
+            id="imipQuizCategory"
+
+            value="KESELAMATAN KERJA"
+
+            position="0.092 0.449 0.090"
+
+            align="left"
+            anchor="left"
+            baseline="top"
+
+            width="0.56"
+            wrap-count="21"
+
+            color="#285440"
+          ></a-text>
+
+
+          <!-- PERTANYAAN -->
+
+          <a-text
+            id="imipQuizQuestion3d"
+
+            value="Pertanyaan tampil di sini"
+
+            position="0.092 0.322 0.091"
+
+            align="left"
+            anchor="left"
+            baseline="top"
+
+            width="0.56"
+            wrap-count="24"
+
+            color="#244936"
+          ></a-text>
+
+
+          <!-- PILIHAN A / B / C / D -->
+
+          ${choices}
+
+
+          <!-- INFORMASI JAWABAN -->
+
+          <a-text
+            id="imipQuizNotice"
+
+            value="PILIH JAWABAN A - D"
+
+            position="0 -0.648 0.091"
+
+            align="center"
+
+            width="1.25"
+
+            color="#426650"
+          ></a-text>
+
         </a-entity>
 
 
-        <!-- MODEL GLB KUIS ALAT INDUSTRI -->
+        <!-- =================================
+             HASIL KUIS TANPA MODEL 3D
+        ================================= -->
+
         <a-entity
-          id="imipQuizMachineGroup"
+          id="imipResultGroup"
           visible="false"
-          position="-0.355 0.215 0.222">
-
-          <a-entity
-            animation__turn="
-              property: rotation;
-              from: 0 0 0;
-              to: 0 360 0;
-              dur: 11000;
-              loop: true;
-              easing: linear">
-
-            <a-entity
-              id="imipQuizMachine"
-              imip-alat-glb="type: excavator">
-            </a-entity>
-
-          </a-entity>
-        </a-entity>
-
-
-        <!-- NAMA OBJEK -->
-        <a-text
-          id="imipQuizObjectName"
-          value="HELM KESELAMATAN"
-          position="-0.355 -0.125 0.083"
-          align="center"
-          width="0.58"
-          wrap-count="23"
-          color="#376A3B">
-        </a-text>
-
-
-        <!-- AREA PERTANYAAN -->
-        <a-plane
-          position="0.365 0.215 0.055"
-          width="0.66"
-          height="0.64"
-          color="#F7FFF2">
-        </a-plane>
-
-        <a-plane
-          position="0.065 0.215 0.068"
-          width="0.013"
-          height="0.55"
-          color="#86D101">
-        </a-plane>
-
-        <a-text
-          id="imipQuizCategory"
-          value="KESELAMATAN KERJA"
-          position="0.095 0.475 0.086"
-          anchor="left"
-          align="left"
-          baseline="top"
-          width="0.56"
-          wrap-count="19"
-          color="#058901">
-        </a-text>
-
-        <a-text
-          id="imipQuizQuestion3d"
-          value="Pertanyaan kuis tampil di sini."
-          position="0.095 0.358 0.086"
-          anchor="left"
-          align="left"
-          baseline="top"
-          width="0.56"
-          wrap-count="24"
-          color="#184C2B">
-        </a-text>
-
-
-        <!-- PILIHAN JAWABAN A / B / C / D -->
-        ${[0, 1, 2, 3].map(i => {
-
-          const x =
-            i % 2 === 0
-              ? -0.355
-              : 0.355;
-
-          const y =
-            i < 2
-              ? -0.295
-              : -0.515;
-
-          return `
-
-            <a-entity
-              id="imipChoice${i}"
-              position="${x} ${y} 0">
-
-              <a-box
-                id="imipChoiceFace${i}"
-                position="0 0 0.112"
-                width="0.675"
-                height="0.190"
-                depth="0.017"
-                color="#ECF9E6">
-              </a-box>
-
-              <a-text
-                id="imipChoiceLetter${i}"
-                value="${"ABCD"[i]}"
-                position="-0.295 -0.008 0.138"
-                align="center"
-                baseline="center"
-                width="0.27"
-                color="#058901">
-              </a-text>
-
-              <a-text
-                id="imipChoiceText${i}"
-                value="Jawaban"
-                position="-0.241 0 0.139"
-                align="left"
-                anchor="left"
-                baseline="center"
-                width="0.50"
-                wrap-count="23"
-                color="#184C2B">
-              </a-text>
-
-              <a-plane
-                id="imipChoiceHit${i}"
-                position="0 0 0.176"
-                width="0.692"
-                height="0.205"
-                material="
-                  shader: flat;
-                  color: #FFFFFF;
-                  transparent: true;
-                  opacity: 0.001;
-                  depthWrite: false;
-                  side: double">
-              </a-plane>
-
-            </a-entity>
-          `;
-        }).join("")}
-
-
-        <!-- INFORMASI PILIHAN -->
-        <a-text
-          id="imipQuizNotice"
-          value="SENTUH SALAH SATU PILIHAN A - D"
-          position="0 -0.660 0.086"
-          align="center"
-          width="1.30"
-          wrap-count="48"
-          color="#376A3B">
-        </a-text>
-
-
-        <!-- TOMBOL MENU -->
-        <a-entity
-          id="imipQuizHomeGroup"
-          position="-0.355 -0.772 0">
-
-          <a-box
-            position="0 0 0.116"
-            width="0.670"
-            height="0.178"
-            depth="0.020"
-            color="#86D101">
-          </a-box>
+        >
 
           <a-text
-            value="MENU"
-            position="0 -0.012 0.143"
+            value="LATIHAN SELESAI"
+
+            position="0 0.425 0.105"
+
             align="center"
-            baseline="center"
-            width="0.55"
-            color="#164B20">
-          </a-text>
 
-          <a-plane
-            id="imipQuizHomeHit"
-            position="0 0 0.178"
-            width="0.692"
-            height="0.196"
-            material="
-              shader: flat;
-              transparent: true;
-              opacity: 0.001;
-              depthWrite: false;
-              side: double">
-          </a-plane>
+            width="1.08"
 
-        </a-entity>
-
-
-        <!-- TOMBOL SOAL LANJUT -->
-        <a-entity
-          id="imipQuizNextGroup"
-          position="0.355 -0.772 0">
-
-          <a-box
-            id="imipQuizNextFace"
-            position="0 0 0.116"
-            width="0.670"
-            height="0.178"
-            depth="0.020"
-            color="#C9CFCA">
-          </a-box>
+            color="#285440"
+          ></a-text>
 
           <a-text
-            id="imipQuizNextLabel"
-            value="PILIH JAWABAN"
-            position="0 -0.012 0.143"
-            align="center"
-            baseline="center"
-            width="0.58"
-            wrap-count="18"
-            color="#FFFFFF">
-          </a-text>
+            id="imipResultType"
 
-          <a-plane
-            id="imipQuizNextHit"
-            position="0 0 0.178"
-            width="0.692"
-            height="0.196"
-            material="
-              shader: flat;
-              transparent: true;
-              opacity: 0.001;
-              depthWrite: false;
-              side: double">
-          </a-plane>
+            value="HASIL KUIS"
+
+            position="0 0.275 0.105"
+
+            align="center"
+
+            width="1.02"
+
+            color="#426650"
+          ></a-text>
+
+          <a-text
+            id="imipResultScore"
+
+            value="0"
+
+            position="0 0.060 0.105"
+
+            align="center"
+
+            width="1.55"
+
+            color="#285440"
+          ></a-text>
+
+          <a-text
+            id="imipResultCorrect"
+
+            value="BENAR 0 DARI 8"
+
+            position="0 -0.170 0.105"
+
+            align="center"
+
+            width="1.10"
+
+            color="#285440"
+          ></a-text>
+
+          <a-text
+            id="imipResultWrong"
+
+            value="SALAH 0"
+
+            position="0 -0.310 0.105"
+
+            align="center"
+
+            width="1.00"
+
+            color="#A45D18"
+          ></a-text>
+
+          <a-text
+            value="Periksa kembali jawaban sebelum mengulang."
+
+            position="0 -0.480 0.105"
+
+            align="center"
+
+            width="1.00"
+
+            color="#426650"
+          ></a-text>
 
         </a-entity>
+
+
+        <!-- =================================
+             NAVIGASI TIGA TOMBOL
+        ================================= -->
+
+        ${navButton(
+          "imipQuizPrev",
+          -0.48,
+          "SEBELUM",
+          "#E8F1EA",
+          "#285440"
+        )}
+
+        ${navButton(
+          "imipQuizHome",
+          0,
+          "MENU",
+          "#86D101",
+          "#164B20"
+        )}
+
+        ${navButton(
+          "imipQuizNext",
+          0.48,
+          "SESUDAH",
+          "#FD9802",
+          "#FFFFFF"
+        )}
 
       </a-entity>
+
     `;
+
 
     target.appendChild(board);
   }
 
 
-  // =================================================
-  // 4. SISTEM SENTUH PADA PAPAN AR
-  // =================================================
-
-  function installARTouch() {
-
-    const scene = $("arScene");
-
-    if (!scene) return;
-
-    function attach() {
-
-      const canvas = scene.canvas;
-
-      if (
-        !canvas ||
-        canvas.dataset.imipQuizTouchV33
-      ) {
-        return;
-      }
-
-      canvas.dataset.imipQuizTouchV33 = "1";
-
-      const raycaster =
-        new AFRAME.THREE.Raycaster();
-
-      const point =
-        new AFRAME.THREE.Vector2();
-
-      const targets = [
-
-        ...[0, 1, 2, 3].map(i => ({
-          id: `imipChoiceHit${i}`,
-          action: i
-        })),
-
-        {
-          id: "imipQuizHomeHit",
-          action: "home"
-        },
-
-        {
-          id: "imipQuizNextHit",
-          action: "next"
-        }
-      ];
-
-
-      canvas.addEventListener(
-        "pointerup",
-        event => {
-
-          if (quiz.phase === "off") return;
-
-          if (
-            typeof state === "undefined" ||
-            !state.markerFound
-          ) {
-            return;
-          }
-
-          if (
-            !$("imipQuiz3d")?.object3D.visible
-          ) {
-            return;
-          }
-
-          if (
-            event.pointerType === "mouse" &&
-            event.button !== 0
-          ) {
-            return;
-          }
-
-          if (!scene.camera) return;
-
-
-          const rect =
-            canvas.getBoundingClientRect();
-
-          if (
-            !rect.width ||
-            !rect.height
-          ) {
-            return;
-          }
-
-
-          // POSISI SENTUHAN HP
-          point.x =
-            ((event.clientX - rect.left) / rect.width)
-            * 2 - 1;
-
-          point.y =
-            -((event.clientY - rect.top) / rect.height)
-            * 2 + 1;
-
-
-          // UPDATE POSISI PAPAN YANG BERGERAK
-          scene.object3D.updateMatrixWorld(
-            true
-          );
-
-          scene.camera.updateMatrixWorld(
-            true
-          );
-
-          raycaster.setFromCamera(
-            point,
-            scene.camera
-          );
-
-
-          const meshes = [];
-          const actions = new Map();
-
-
-          targets.forEach(item => {
-
-            const element = $(item.id);
-
-            const mesh =
-              element?.getObject3D("mesh");
-
-            if (
-              !mesh ||
-              !element.object3D.visible
-            ) {
-              return;
-            }
-
-            meshes.push(mesh);
-
-            actions.set(
-              mesh.uuid,
-              item.action
-            );
-          });
-
-
-          const hits =
-            raycaster.intersectObjects(
-              meshes,
-              false
-            );
-
-          if (!hits.length) return;
-
-          const action =
-            actions.get(
-              hits[0].object.uuid
-            );
-
-
-          // PILIH JAWABAN A B C D
-          if (Number.isInteger(action)) {
-
-            answer(action);
-
-          }
-
-          // KEMBALI KE MENU
-          else if (action === "home") {
-
-            exit();
-
-          }
-
-          // LANJUT ATAU LIHAT HASIL
-          else if (action === "next") {
-
-            next();
-
-          }
-        },
-        { passive: true }
-      );
-    }
-
-
-    if (scene.canvas) {
-
-      attach();
-
-    } else {
-
-      scene.addEventListener(
-        "renderstart",
-        attach,
-        { once: true }
-      );
-    }
-  }
-
-
-  // =================================================
-  // 5. MENAMPILKAN SOAL
-  // =================================================
+  // ===================================================
+  // 6. MENAMPILKAN SOAL
+  // ===================================================
 
   function renderQuestion() {
 
-    const questions =
-      DATA[quiz.category];
-
     const item =
-      questions && questions[quiz.index];
-
-    if (!item) return;
-
-    const isK3 =
-      quiz.category === "k3";
-
-    const answered =
-      quiz.selected !== null;
+      currentData()[quiz.index];
 
 
-    // JUDUL KUIS
-    setText(
+    if (
+      !item ||
+      quiz.phase !== "question"
+    ) {
+      return;
+    }
+
+
+    // Tampilkan isi soal.
+    // Hasil sebelumnya disembunyikan.
+
+    visible(
+      "imipQuestionGroup",
+      true
+    );
+
+    visible(
+      "imipResultGroup",
+      false
+    );
+
+
+    // =========================================
+    // JUDUL DAN COUNTER
+    // =========================================
+
+    txt(
       "imipQuizHeading",
-      isK3
+
+      quiz.category === "k3"
         ? "LATIHAN SOAL K3"
-        : "KUIS ALAT INDUSTRI IMIP"
+        : "LATIHAN ALAT INDUSTRI"
     );
 
 
-    // NOMOR SOAL
-    setText(
+    txt(
       "imipQuizCount",
-      `SOAL ${quiz.index + 1} / ${questions.length}`
+
+      `SOAL ${quiz.index + 1} / ${currentData().length}`
     );
 
 
-    // KATEGORI
-    setText(
+    txt(
       "imipQuizCategory",
-      isK3
+
+      quiz.category === "k3"
         ? "KESELAMATAN KERJA"
         : "ALAT INDUSTRI IMIP"
     );
 
 
-    // PERTANYAAN
-    setText(
+    txt(
       "imipQuizQuestion3d",
       item.question
     );
 
 
-    // PILIH MODEL GLB SESUAI KUIS
-    setVisible(
+    // =========================================
+    // MODEL 3D SESUAI JENIS KUIS
+    // =========================================
+
+    const k3 =
+      quiz.category === "k3";
+
+
+    visible(
       "imipQuizAPDGroup",
-      isK3
+      k3
     );
 
-    setVisible(
-      "imipQuizMachineGroup",
-      !isK3
+    visible(
+      "imipQuizAlatGroup",
+      !k3
     );
 
 
-    if (isK3) {
+    if (k3) {
 
-      const apd =
-        (window.IMIP_K3_ITEMS || []).find(
-          x => x.type === item.model
-        );
-
-      setText(
-        "imipQuizObjectName",
-        apd ? apd.name : "OBJEK APD"
+      $("imipQuizAPD")?.setAttribute(
+        "k3-apd-model",
+        "type",
+        item.model
       );
 
-      const model =
-        $("imipQuizAPD");
 
-      if (model) {
+      const found =
+        (window.IMIP_K3_ITEMS || [])
+          .find(
+            x => x.type === item.model
+          );
 
-        model.setAttribute(
-          "k3-apd-model",
-          "type",
-          item.model
-        );
-      }
+
+      txt(
+        "imipQuizObjectName",
+
+        found?.name ||
+        item.model.toUpperCase()
+      );
 
     } else {
 
-      setText(
-        "imipQuizObjectName",
-        item.name
+      $("imipQuizAlat")?.setAttribute(
+        "imip-alat-glb",
+        "type",
+        item.model
       );
 
-      const model =
-        $("imipQuizMachine");
 
-      if (model) {
+      const found =
+        (window.IMIP_ALAT_ITEMS || [])
+          .find(
+            x => x.type === item.model
+          );
 
-        model.setAttribute(
-          "imip-alat-glb",
-          "type",
-          item.model
-        );
-      }
+
+      txt(
+        "imipQuizObjectName",
+
+        found?.name ||
+        item.model.toUpperCase()
+      );
     }
 
 
-    // PILIHAN A B C D
+    // =========================================
+    // OPSI JAWABAN
+    // =========================================
+
+    const value =
+      selected();
+
+
     for (let i = 0; i < 4; i++) {
 
-      setVisible(
-        `imipChoice${i}`,
-        true
-      );
-
-      setText(
+      txt(
         `imipChoiceText${i}`,
         item.options[i]
       );
 
-      setText(
-        `imipChoiceLetter${i}`,
-        "ABCD"[i]
+
+      color(
+        `imipChoiceFace${i}`,
+
+        value === i
+          ? "#FFEBBF"
+          : "#F0F6F1"
       );
 
 
-      // WARNA JAWABAN YANG DIPILIH
-      $(`imipChoiceFace${i}`)
-        ?.setAttribute(
-          "color",
-          quiz.selected === i
-            ? "#FFE4A3"
-            : "#ECF9E6"
-        );
+      color(
+        `imipChoiceLetter${i}`,
 
-      $(`imipChoiceLetter${i}`)
-        ?.setAttribute(
-          "color",
-          quiz.selected === i
-            ? "#AC5B00"
-            : "#058901"
-        );
+        value === i
+          ? "#A65C04"
+          : "#2A6545"
+      );
     }
 
 
-    // PENANDA JAWABAN
-    setText(
+    // =========================================
+    // INFORMASI JAWABAN
+    // =========================================
+
+    txt(
       "imipQuizNotice",
-      answered
-        ? `PILIHAN ${"ABCD"[quiz.selected]} - BOLEH DIGANTI`
-        : "SENTUH SALAH SATU PILIHAN A - D"
+
+      value === null
+        ? "SENTUH JAWABAN A - D"
+        : `JAWABAN ${"ABCD"[value]} DIPILIH`
     );
 
 
-    // LABEL TOMBOL
-    setText(
+    // =========================================
+    // TOMBOL NAVIGASI
+    // =========================================
+
+    txt(
+      "imipQuizPrevLabel",
+      "SEBELUM"
+    );
+
+
+    txt(
       "imipQuizNextLabel",
-      !answered
-        ? "PILIH JAWABAN"
-        : quiz.index === questions.length - 1
-          ? "LIHAT HASIL"
-          : "SOAL LANJUT"
+
+      quiz.index === currentData().length - 1
+        ? "HASIL"
+        : "SESUDAH"
     );
 
 
-    // TOMBOL LANJUT AKTIF SETELAH MEMILIH
-    $("imipQuizNextFace")
-      ?.setAttribute(
-        "color",
-        answered
-          ? "#FD9802"
-          : "#C9CFCA"
-      );
+    // Tombol SEBELUM nonaktif di soal pertama.
+
+    color(
+      "imipQuizPrevFace",
+
+      quiz.index === 0
+        ? "#CED5D0"
+        : "#E8F1EA"
+    );
+
+
+    // Tombol SESUDAH aktif setelah memilih jawaban.
+
+    color(
+      "imipQuizNextFace",
+
+      value === null
+        ? "#C5C9C6"
+        : "#FD9802"
+    );
+
+
+    updateAppState();
   }
 
 
-  // =================================================
-  // 6. MEMILIH JAWABAN
-  // =================================================
+  // ===================================================
+  // 7. MENAMPILKAN HASIL
+  // ===================================================
 
-  function answer(choiceIndex) {
+  function renderResult() {
 
-    if (quiz.phase !== "question") {
-      return;
-    }
+    quiz.phase = "result";
+
+
+    const total =
+      currentData().length;
+
+
+    const correct =
+      score();
+
+
+    const percent =
+      Math.round(
+        correct / total * 100
+      );
+
+
+    // =========================================
+    // SEMBUNYIKAN SEMUA KONTEN SOAL
+    // TERMASUK GAMBAR 3D
+    // =========================================
+
+    visible(
+      "imipQuestionGroup",
+      false
+    );
+
+
+    visible(
+      "imipResultGroup",
+      true
+    );
+
+
+    // =========================================
+    // ISI HASIL
+    // =========================================
+
+    txt(
+      "imipQuizHeading",
+      "HASIL LATIHAN"
+    );
+
+
+    txt(
+      "imipQuizCount",
+      "LATIHAN SELESAI"
+    );
+
+
+    txt(
+      "imipResultType",
+
+      quiz.category === "k3"
+        ? "KUIS KESELAMATAN KERJA"
+        : "KUIS ALAT INDUSTRI IMIP"
+    );
+
+
+    txt(
+      "imipResultScore",
+      `${percent} / 100`
+    );
+
+
+    txt(
+      "imipResultCorrect",
+      `BENAR ${correct} DARI ${total}`
+    );
+
+
+    txt(
+      "imipResultWrong",
+      `SALAH ${total - correct}`
+    );
+
+
+    // =========================================
+    // TOMBOL PADA HASIL
+    // =========================================
+
+    txt(
+      "imipQuizPrevLabel",
+      "SEBELUM"
+    );
+
+
+    txt(
+      "imipQuizNextLabel",
+      "ULANGI"
+    );
+
+
+    color(
+      "imipQuizPrevFace",
+      "#E8F1EA"
+    );
+
+
+    color(
+      "imipQuizNextFace",
+      "#FD9802"
+    );
+
+
+    updateAppState();
+  }
+
+
+  // ===================================================
+  // 8. MENJAWAB SOAL
+  // ===================================================
+
+  function answer(index) {
 
     if (
-      !Number.isInteger(choiceIndex) ||
-      choiceIndex < 0 ||
-      choiceIndex > 3
+      quiz.phase !== "question" ||
+      !Number.isInteger(index)
     ) {
       return;
     }
 
+
     if (
-      !DATA[quiz.category]?.[quiz.index]
+      index < 0 ||
+      index > 3
     ) {
       return;
     }
 
 
-    // JAWABAN BISA DIGANTI
-    // SAMPAI MENEKAN SOAL LANJUT
-    quiz.selected = choiceIndex;
+    // Simpan jawaban berdasarkan nomor soal.
+    // Bisa diganti tanpa menambah skor dua kali.
 
-    if (typeof state !== "undefined") {
-      state.selectedAnswer = choiceIndex;
-    }
+    quiz.answers[quiz.index] = index;
+
 
     renderQuestion();
   }
 
 
-  // =================================================
-  // 7. SOAL LANJUT
-  // =================================================
+  // ===================================================
+  // 9. TOMBOL SESUDAH
+  // ===================================================
 
   function next() {
 
-    // JIKA SUDAH HASIL, MULAI ULANG
-    if (quiz.phase === "result") {
+    // Jika sedang di halaman hasil,
+    // tombol kanan berarti ULANGI.
 
-      start(quiz.category);
+    if (
+      quiz.phase === "result"
+    ) {
+
+      start(
+        quiz.category
+      );
 
       return;
     }
@@ -1076,248 +1445,88 @@
 
     if (
       quiz.phase !== "question" ||
-      quiz.selected === null
+      selected() === null
     ) {
       return;
     }
 
 
-    const questions =
-      DATA[quiz.category];
+    // Masih ada soal berikutnya.
 
-    const item =
-      questions[quiz.index];
-
-
-    // NILAI BARU DIHITUNG SETELAH
-    // TOMBOL SOAL LANJUT DITEKAN
     if (
-      quiz.selected === item.correct
-    ) {
-      quiz.score++;
-    }
-
-    if (typeof state !== "undefined") {
-      state.score = quiz.score;
-    }
-
-
-    // MASIH ADA SOAL BERIKUTNYA
-    if (
-      quiz.index < questions.length - 1
+      quiz.index <
+      currentData().length - 1
     ) {
 
       quiz.index++;
-
-      quiz.selected = null;
-
-      if (typeof state !== "undefined") {
-
-        state.questionIndex =
-          quiz.index;
-
-        state.selectedAnswer = null;
-      }
 
       renderQuestion();
 
     } else {
 
-      // SEMUA SOAL SELESAI
-      showResult();
+      // Soal terakhir selesai.
 
+      renderResult();
     }
   }
 
 
-  // =================================================
-  // 8. HASIL KUIS
-  // =================================================
+  // ===================================================
+  // 10. TOMBOL SEBELUM
+  // ===================================================
 
-  function showResult() {
+  function previous() {
 
-    quiz.phase = "result";
+    // Dari hasil kembali ke soal terakhir.
 
-    const total =
-      DATA[quiz.category].length;
+    if (
+      quiz.phase === "result"
+    ) {
 
-    const value =
-      Math.round(
-        (quiz.score / total) * 100
-      );
+      quiz.phase = "question";
 
-    const isK3 =
-      quiz.category === "k3";
+      quiz.index =
+        currentData().length - 1;
 
+      renderQuestion();
 
-    setText(
-      "imipQuizHeading",
-      "HASIL LATIHAN"
-    );
-
-    setText(
-      "imipQuizCount",
-      "LATIHAN SELESAI"
-    );
-
-    setText(
-      "imipQuizCategory",
-      "NILAI TES"
-    );
-
-    setText(
-      "imipQuizQuestion3d",
-      `NILAI ${value}. BENAR ${quiz.score} DARI ${total}.`
-    );
-
-    setText(
-      "imipQuizObjectName",
-      isK3
-        ? "HASIL KUIS K3"
-        : "HASIL KUIS ALAT INDUSTRI"
-    );
-
-
-    // SEMBUNYIKAN PILIHAN
-    for (let i = 0; i < 4; i++) {
-
-      setVisible(
-        `imipChoice${i}`,
-        false
-      );
+      return;
     }
-
-
-    setText(
-      "imipQuizNotice",
-      `BENAR ${quiz.score}  |  SALAH ${total - quiz.score}`
-    );
-
-
-    setText(
-      "imipQuizNextLabel",
-      "ULANGI KUIS"
-    );
-
-
-    $("imipQuizNextFace")
-      ?.setAttribute(
-        "color",
-        "#FD9802"
-      );
-  }
-
-
-  // =================================================
-  // 9. MEMBUKA KUIS
-  // =================================================
-
-  function start(category) {
-
-    // RUTE LAMA quiz-pp TETAP DIPAKAI
-    // TETAPI ISINYA KUIS ALAT INDUSTRI
-    const selectedCategory =
-      category === "pp"
-        ? "alat"
-        : category;
 
 
     if (
-      !DATA[selectedCategory] ||
-      typeof state === "undefined" ||
-      !state.started
+      quiz.phase !== "question" ||
+      quiz.index === 0
     ) {
       return;
     }
 
 
-    if (!$("imipQuiz3d")) {
-      buildBoard();
-    }
-
-    if (!$("imipQuiz3d")) {
-      return;
-    }
-
-
-    quiz.category =
-      selectedCategory;
-
-    quiz.index = 0;
-    quiz.selected = null;
-    quiz.score = 0;
-    quiz.phase = "question";
-
-
-    state.screen = "quiz3d";
-
-    state.category =
-      selectedCategory;
-
-    state.questionIndex = 0;
-    state.selectedAnswer = null;
-    state.score = 0;
-
-
-    // SEMBUNYIKAN MODUL LAIN
-    [
-      "welcome3d",
-      "menu3d",
-      "k3Learn3d",
-      "imipAlatBoard",
-      "content3d",
-      "quiz3d"
-    ].forEach(id => {
-
-      setVisible(
-        id,
-        false
-      );
-    });
-
-
-    // TAMPILKAN PAPAN KUIS
-    setVisible(
-      "imipQuiz3d",
-      true
-    );
-
-
-    // SEMBUNYIKAN KONTROL HTML LAMA
-    [
-      "quizControls",
-      "imipQuizOverlay",
-      "touchDock",
-      "startBackup",
-      "alatNav"
-    ].forEach(id => {
-
-      const element = $(id);
-
-      if (element) {
-        element.hidden = true;
-      }
-    });
-
+    quiz.index--;
 
     renderQuestion();
   }
 
 
-  // =================================================
-  // 10. KEMBALI KE MENU
-  // =================================================
+  // ===================================================
+  // 11. KEMBALI KE MENU
+  // ===================================================
 
   function exit() {
 
-    if (quiz.phase === "off") {
+    if (
+      quiz.phase === "off"
+    ) {
       return;
     }
 
+
     quiz.phase = "off";
+
     quiz.category = null;
 
-    setVisible(
+
+    visible(
       "imipQuiz3d",
       false
     );
@@ -1332,26 +1541,510 @@
   }
 
 
-  // =================================================
-  // 11. INISIALISASI
-  // =================================================
+  // ===================================================
+  // 12. MEMULAI KUIS
+  // ===================================================
+
+  function start(category) {
+
+    // Kompatibilitas menu lama:
+    // "pp" tetap digunakan untuk Alat Industri.
+
+    const normalized =
+      category === "alat"
+        ? "pp"
+        : category;
+
+
+    if (
+      !DATA[normalized] ||
+      typeof state === "undefined" ||
+      !state.started
+    ) {
+      return;
+    }
+
+
+    if (
+      !$("imipQuiz3d")
+    ) {
+
+      buildBoard();
+    }
+
+
+    if (
+      !$("imipQuiz3d")
+    ) {
+      return;
+    }
+
+
+    // Reset kuis.
+
+    quiz.category = normalized;
+
+    quiz.phase = "question";
+
+    quiz.index = 0;
+
+    quiz.answers = [];
+
+
+    // Sembunyikan modul lain.
+
+    [
+      "welcome3d",
+      "menu3d",
+      "content3d",
+      "k3Learn3d",
+      "imipAlatBoard",
+      "quiz3d"
+    ].forEach(
+      id => visible(id, false)
+    );
+
+
+    // Tampilkan kuis.
+
+    visible(
+      "imipQuiz3d",
+      true
+    );
+
+
+    // Sembunyikan panel HTML cadangan.
+
+    [
+      "quizControls",
+      "imipQuizOverlay",
+      "touchDock",
+      "startBackup"
+    ].forEach(id => {
+
+      const el = $(id);
+
+      if (el) {
+
+        el.hidden = true;
+      }
+    });
+
+
+    renderQuestion();
+  }
+
+
+  // ===================================================
+  // 13. SISTEM SENTUH LANGSUNG DI PAPAN AR
+  // ===================================================
+
+  function installTouch() {
+
+    const scene =
+      $("arScene");
+
+
+    if (!scene) {
+      return;
+    }
+
+
+    function attach() {
+
+      const canvas =
+        scene.canvas;
+
+
+      if (
+        !canvas ||
+        canvas.dataset.imipQuizTouchV36
+      ) {
+        return;
+      }
+
+
+      canvas.dataset.imipQuizTouchV36 =
+        "1";
+
+
+      const raycaster =
+        new THREE.Raycaster();
+
+
+      const point =
+        new THREE.Vector2();
+
+
+      let down = null;
+
+
+      const targets = [
+
+        ...[0, 1, 2, 3].map(
+          i => ({
+
+            id: `imipChoiceHit${i}`,
+
+            action: `answer-${i}`
+
+          })
+        ),
+
+        {
+          id: "imipQuizPrevHit",
+          action: "previous"
+        },
+
+        {
+          id: "imipQuizHomeHit",
+          action: "home"
+        },
+
+        {
+          id: "imipQuizNextHit",
+          action: "next"
+        }
+
+      ];
+
+
+      // =======================================
+      // POINTER DOWN
+      // =======================================
+
+      canvas.addEventListener(
+        "pointerdown",
+        event => {
+
+          down = {
+
+            id: event.pointerId,
+
+            x: event.clientX,
+
+            y: event.clientY
+
+          };
+        },
+
+        { passive: true }
+      );
+
+
+      canvas.addEventListener(
+        "pointercancel",
+        () => {
+
+          down = null;
+        },
+
+        { passive: true }
+      );
+
+
+      // =======================================
+      // POINTER UP
+      // =======================================
+
+      canvas.addEventListener(
+        "pointerup",
+        event => {
+
+          if (
+            quiz.phase === "off" ||
+            !scene.camera ||
+            !$("imipQuiz3d")
+              ?.object3D.visible
+          ) {
+            return;
+          }
+
+
+          if (
+            typeof state !== "undefined" &&
+            !state.markerFound
+          ) {
+            return;
+          }
+
+
+          if (
+            event.pointerType === "mouse" &&
+            event.button !== 0
+          ) {
+            return;
+          }
+
+
+          // Abaikan gerakan menggeser layar.
+
+          if (
+            down &&
+            down.id === event.pointerId
+          ) {
+
+            const distance =
+              Math.hypot(
+
+                event.clientX - down.x,
+
+                event.clientY - down.y
+
+              );
+
+
+            if (
+              distance > 25
+            ) {
+
+              down = null;
+
+              return;
+            }
+          }
+
+
+          down = null;
+
+
+          const rect =
+            canvas.getBoundingClientRect();
+
+
+          if (
+            !rect.width ||
+            !rect.height
+          ) {
+            return;
+          }
+
+
+          // =====================================
+          // KONVERSI POSISI SENTUH KE RAYCAST
+          // =====================================
+
+          point.x =
+            2 *
+            (
+              event.clientX - rect.left
+            ) /
+            rect.width - 1;
+
+
+          point.y =
+            1 -
+            2 *
+            (
+              event.clientY - rect.top
+            ) /
+            rect.height;
+
+
+          scene.object3D.updateMatrixWorld(
+            true
+          );
+
+
+          scene.camera.updateMatrixWorld(
+            true
+          );
+
+
+          raycaster.setFromCamera(
+            point,
+            scene.camera
+          );
+
+
+          // =====================================
+          // DAFTAR BIDANG SENTUH
+          // =====================================
+
+          const meshes = [];
+
+          const actions =
+            new Map();
+
+
+          targets.forEach(
+            ({ id, action }) => {
+
+              // Di halaman hasil, pilihan A-D
+              // tidak boleh diproses.
+
+              if (
+                quiz.phase === "result" &&
+                action.startsWith("answer-")
+              ) {
+                return;
+              }
+
+
+              const el = $(id);
+
+              const mesh =
+                el?.getObject3D("mesh");
+
+
+              if (
+                !mesh
+              ) {
+                return;
+              }
+
+
+              meshes.push(
+                mesh
+              );
+
+
+              actions.set(
+                mesh.uuid,
+                action
+              );
+            }
+          );
+
+
+          const hit =
+            raycaster.intersectObjects(
+              meshes,
+              false
+            )[0];
+
+
+          if (
+            !hit
+          ) {
+            return;
+          }
+
+
+          const action =
+            actions.get(
+              hit.object.uuid
+            );
+
+
+          if (
+            !action
+          ) {
+            return;
+          }
+
+
+          // =====================================
+          // CEGAH DOUBLE TAP
+          // =====================================
+
+          const now =
+            performance.now();
+
+
+          if (
+            now - lastTouchAt < 260 &&
+            action === lastTouchAction
+          ) {
+            return;
+          }
+
+
+          lastTouchAt = now;
+
+          lastTouchAction = action;
+
+
+          // =====================================
+          // JALANKAN AKSI
+          // =====================================
+
+          if (
+            action.startsWith("answer-")
+          ) {
+
+            answer(
+              Number(
+                action.split("-")[1]
+              )
+            );
+
+          } else if (
+            action === "previous"
+          ) {
+
+            previous();
+
+          } else if (
+            action === "home"
+          ) {
+
+            exit();
+
+          } else if (
+            action === "next"
+          ) {
+
+            next();
+          }
+
+        },
+
+        { passive: true }
+      );
+    }
+
+
+    // Tunggu canvas A-Frame siap.
+
+    if (
+      scene.canvas
+    ) {
+
+      attach();
+
+    } else {
+
+      scene.addEventListener(
+        "renderstart",
+        attach,
+        { once: true }
+      );
+    }
+  }
+
+
+  // ===================================================
+  // 14. AKSES DARI APP.JS
+  // ===================================================
+
+  window.IMIPQuiz3D = {
+
+    start,
+
+    exit,
+
+    previous,
+
+    next
+
+  };
+
+
+  // ===================================================
+  // 15. INISIALISASI
+  // ===================================================
 
   function setup() {
 
     buildBoard();
 
-    installARTouch();
+    installTouch();
 
     console.log(
-      "IMIP QUIZ V33: Kuis Alat Industri dan K3 siap."
+      "IMIP QUIZ V36 siap"
     );
   }
-
-
-  window.IMIPQuiz3D = {
-    start,
-    exit
-  };
 
 
   if (
@@ -1360,7 +2053,8 @@
 
     document.addEventListener(
       "DOMContentLoaded",
-      setup
+      setup,
+      { once: true }
     );
 
   } else {
