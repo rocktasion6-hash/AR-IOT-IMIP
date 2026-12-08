@@ -1,1383 +1,1259 @@
+
 <!doctype html>
 <html lang="id">
 <head>
-  <meta charset="utf-8">
-  <meta
-    name="viewport"
-    content="width=device-width, initial-scale=1, viewport-fit=cover"
-  >
-  <meta name="theme-color" content="#204733">
-  <title>IMIP QUIZ | AR & IoT V44</title>
+<meta charset="utf-8">
+<meta name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#204733">
+<title>IMIP QUIZ | AR & IoT V46</title>
 
-  <link rel="stylesheet" href="style.css?v=44">
+<link rel="stylesheet" href="style.css?v=46">
 
-  <!-- A-FRAME DAN MINDAR -->
-  <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+<!-- LIBRARY AR -->
+<script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
 
-  <!-- MODUL AR -->
-  <script src="welcome-3d.js?v=44"></script>
-  <script src="menu-3d.js?v=44"></script>
-  <script src="content-3d.js?v=44"></script>
-  <script src="k3-learn-3d.js?v=44"></script>
-  <script src="alat-learn-3d.js?v=44"></script>
-  <script src="quiz-3d.js?v=44"></script>
+<!-- MODUL PROYEK -->
+<script src="welcome-3d.js?v=46"></script>
+<script src="menu-3d.js?v=46"></script>
+<script src="content-3d.js?v=46"></script>
+<script src="k3-learn-3d.js?v=46"></script>
+<script src="alat-learn-3d.js?v=46"></script>
+<script src="quiz-3d.js?v=46"></script>
 
-  <style>
-    html, body {
-      margin: 0;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background: transparent !important;
-    }
+<style>
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
 
-    #arScene, .a-canvas {
-      background: transparent !important;
-    }
+html,
+body {
+  margin: 0 !important;
+  padding: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  overflow: hidden !important;
+  background: transparent !important;
+  font-family: Arial, sans-serif;
+}
 
-    /* ======================================
-       NAVBAR RESPONSIF UNTUK HP
-    ====================================== */
+/* KAMERA DAN SCENE */
 
-    .app-header {
-      position: fixed !important;
-      left: 0 !important;
-      right: 0 !important;
-      top: 0 !important;
+#arScene {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100dvh !important;
+  max-width: 100vw !important;
+  overflow: hidden !important;
+  background: transparent !important;
+  z-index: 0 !important;
+}
 
-      width: 100% !important;
-      min-width: 0 !important;
-      max-width: 100% !important;
-      box-sizing: border-box !important;
+#arScene canvas,
+#arScene .a-canvas,
+.mindar-container {
+  background: transparent !important;
+}
 
-      display: flex !important;
-      flex-direction: row !important;
-      align-items: center !important;
-      justify-content: space-between !important;
+body video,
+#arScene video,
+.mindar-container video {
+  opacity: 1 !important;
+  visibility: visible !important;
+  object-fit: cover !important;
+}
 
-      gap: 10px !important;
-      padding: 11px 12px !important;
-      margin: 0 !important;
-      overflow: hidden !important;
-      z-index: 10010 !important;
+/* NAVBAR RESPONSIF */
 
-      color: #fff !important;
-      border-bottom: 1px solid
-        rgba(255,255,255,.22) !important;
+header.app-header {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 11px 12px !important;
+  display: grid !important;
+  grid-template-columns:
+    minmax(0, 1fr) minmax(0, 42%) !important;
+  align-items: center !important;
+  gap: 8px !important;
+  overflow: hidden !important;
+  transform: none !important;
+  z-index: 10010 !important;
+  color: #fff !important;
+  background: rgba(29,72,49,.88) !important;
+  border-bottom: 1px solid rgba(255,255,255,.2);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
 
-      background:
-        rgba(29,72,49,.78) !important;
+.app-header .brand {
+  min-width: 0 !important;
+  max-width: 100% !important;
+  overflow: hidden !important;
+}
 
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+.app-header .brand strong {
+  display: block;
+  font-size: clamp(14px, 3.8vw, 18px) !important;
+  letter-spacing: .07em;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 
-      box-shadow:
-        0 5px 18px rgba(0,0,0,.10) !important;
-    }
+.app-header .brand small {
+  display: block;
+  font-size: clamp(9px, 2.4vw, 11px) !important;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 
-    .app-header .brand {
-      flex: 1 1 auto !important;
-      width: auto !important;
-      min-width: 0 !important;
-      max-width: 56% !important;
+.app-header #markerStatus {
+  display: block !important;
+  position: static !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  padding: 8px 6px !important;
+  margin: 0 !important;
+  color: #fff !important;
+  font-size: clamp(9px,2.5vw,11px) !important;
+  line-height: 1.25;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  text-align: center;
+  border: 1px solid rgba(255,255,255,.25);
+  border-radius: 99px;
+  background: rgba(255,255,255,.13);
+}
 
-      overflow: hidden !important;
-      margin: 0 !important;
-    }
+/* BELAJAR DAN KUIS TETAP AR */
 
-    .app-header .brand strong {
-      display: block;
+body.imip-study-mode {
+  background: transparent !important;
+}
 
-      font-size:
-        clamp(13px, 4vw, 17px) !important;
+body.imip-study-mode video {
+  opacity: 1 !important;
+}
 
-      line-height: 1.25 !important;
-      letter-spacing: .07em;
+body.imip-study-mode #arScene,
+body.imip-study-mode #arScene canvas,
+body.imip-study-mode #arScene .a-canvas {
+  background: transparent !important;
+}
 
-      white-space: nowrap;
-      text-overflow: ellipsis;
-      overflow: hidden;
-    }
+/* MONITOR IOT */
 
-    .app-header .brand small {
-      display: block;
+#imipIotToggle {
+  position: fixed;
+  top: 94px;
+  right: 12px;
+  z-index: 10030;
+  padding: 9px 15px;
+  border: 1px solid rgba(255,255,255,.5);
+  border-radius: 999px;
+  background: #285440;
+  color: white;
+  font: 600 12px/1.2 Arial, sans-serif;
+  cursor: pointer;
+}
 
-      font-size:
-        clamp(8px, 2.4vw, 11px) !important;
+#imipIotMonitor {
+  position: fixed !important;
+  top: 140px !important;
+  right: 10px !important;
+  left: auto !important;
+  width: min(268px,calc(100vw - 20px)) !important;
+  max-width: calc(100vw - 20px) !important;
+  max-height: 46dvh !important;
+  overflow-y: auto !important;
+  z-index: 10025 !important;
+  border-radius: 16px !important;
+  background: rgba(250,255,251,.9) !important;
+  backdrop-filter: blur(14px);
+}
 
-      line-height: 1.25 !important;
+body.imip-iot-collapsed #imipIotMonitor {
+  display: none !important;
+  visibility: hidden !important;
+}
 
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
+#touchDock {
+  box-sizing: border-box !important;
+  max-width: calc(100vw - 20px) !important;
+  background: rgba(250,255,251,.9) !important;
+  border-radius: 18px;
+}
 
-    .app-header #markerStatus {
-      flex: 0 1 auto !important;
-      max-width: 42% !important;
-      min-width: 0 !important;
+@media(max-width:375px) {
+  header.app-header {
+    grid-template-columns:
+      minmax(0, 1fr) minmax(0, 39%) !important;
+    padding: 9px 8px !important;
+    gap: 5px !important;
+  }
 
-      box-sizing: border-box !important;
-      margin: 0 !important;
-      padding: 7px 9px !important;
-
-      border: 1px solid
-        rgba(255,255,255,.28) !important;
-
-      border-radius: 99px !important;
-
-      background:
-        rgba(255,255,255,.13) !important;
-
-      color: #fff !important;
-      text-align: center !important;
-
-      font-size:
-        clamp(9px, 2.5vw, 11px) !important;
-
-      line-height: 1.25 !important;
-      white-space: normal !important;
-      overflow-wrap: anywhere !important;
-    }
-
-    /* PANEL CADANGAN */
-
-    #touchDock {
-      max-width: calc(100vw - 20px);
-      box-sizing: border-box;
-
-      background:
-        rgba(250,255,251,.88) !important;
-
-      border-radius: 18px !important;
-    }
-
-    /* MONITOR IOT */
-
-    #imipIotMonitor {
-      max-width:
-        calc(100vw - 20px) !important;
-
-      background:
-        rgba(250,255,251,.85) !important;
-
-      backdrop-filter: blur(14px);
-      border-radius: 16px !important;
-    }
-
-    #imipIotMonitor .iot-card {
-      background:
-        rgba(255,255,255,.72) !important;
-    }
-
-    @media (max-width: 360px) {
-      .app-header {
-        gap: 6px !important;
-        padding: 9px 8px !important;
-      }
-
-      .app-header .brand {
-        max-width: 54% !important;
-      }
-
-      .app-header #markerStatus {
-        max-width: 44% !important;
-        padding: 6px !important;
-      }
-    }
-  
-    /* ===== V41: TAMPILAN SESUAI LAYAR HP ===== */
-    html, body {
-      width: 100% !important;
-      max-width: 100% !important;
-      min-width: 0 !important;
-      overflow-x: clip !important;
-    }
-    #arScene {
-      position: fixed !important;
-      inset: 0 !important;
-      width: 100vw !important;
-      max-width: 100vw !important;
-      height: 100dvh !important;
-      overflow: hidden !important;
-    }
-    .app-header {
-      width: 100vw !important;
-      max-width: 100vw !important;
-      min-width: 0 !important;
-      box-sizing: border-box !important;
-      flex-wrap: nowrap !important;
-    }
-    .app-header .brand {
-      flex: 1 1 0 !important;
-      max-width: none !important;
-      min-width: 0 !important;
-    }
-    .app-header .brand strong { font-size: clamp(14px, 4vw, 18px) !important; }
-    .app-header .brand small { font-size: clamp(9px, 2.35vw, 11px) !important; }
-    .app-header #markerStatus {
-      flex: 0 1 auto !important;
-      width: auto !important;
-      min-width: 0 !important;
-      max-width: 43% !important;
-      font-size: clamp(9px, 2.5vw, 11px) !important;
-      overflow: hidden !important;
-      overflow-wrap: anywhere !important;
-    }
-    #touchDock, #imipIotMonitor {
-      box-sizing: border-box !important;
-      max-width: calc(100vw - 20px) !important;
-    }
-    #imipIotMonitor {
-      position: fixed !important;
-      left: auto !important;
-      right: 10px !important;
-      width: min(268px, calc(100vw - 20px)) !important;
-      max-height: 56dvh !important;
-      overflow-y: auto !important;
-    }
-    /* Kamera masih diproses untuk pelacakan marker,
-       tetapi tidak terlihat saat belajar, kuis, dan hasil. */
-    body.imip-study-mode { background: transparent !important; }
-    body.imip-study-mode #arScene,
-    body.imip-study-mode #arScene canvas,
-    body.imip-study-mode #arScene .a-canvas {
-      background: transparent !important;
-    }
-    body.imip-study-mode video {
-      opacity: 1 !important;
-    }
-    body.imip-study-mode #imipIotMonitor { display: block !important; }
-    @media (max-width: 360px) {
-      .app-header { padding: 9px 8px !important; gap: 6px !important; }
-      .app-header #markerStatus { max-width: 39% !important; }
-    }
+  #imipIotToggle {
+    top: 90px;
+    right: 8px;
+    padding: 8px 12px;
+  }
+}
 </style>
-
-  <style id="imip-fix-v41-css">
-    *, *::before, *::after { box-sizing: border-box !important; }
-    :root { --imip-safe-width: 100%; }
-    html, body { margin:0 !important; padding:0 !important; min-width:0 !important;
-      width:100% !important; max-width:100% !important; overflow-x:hidden !important;
-      overscroll-behavior-x:none; }
-    /* Kamera tetap transparan pada halaman utama AR. */
-    body:not(.imip-study-mode) { background:transparent !important; }
-    #arScene, #arScene canvas, #arScene .a-canvas { background:transparent !important; }
-    .app-header { position:fixed !important; inset-inline:0 !important; top:0 !important;
-      width:100% !important; max-width:100% !important; min-width:0 !important;
-      transform:none !important; margin:0 !important; padding:10px 12px !important;
-      display:grid !important; grid-template-columns:minmax(0,1fr) minmax(0,42%) !important;
-      gap:8px !important; align-items:center !important; overflow:hidden !important;
-      z-index:10010 !important; }
-    .app-header .brand { min-width:0 !important; width:auto !important; max-width:100% !important;
-      overflow:hidden !important; }
-    .app-header .brand strong { font-size:clamp(14px,4vw,18px) !important;
-      line-height:1.25 !important; overflow:hidden !important; text-overflow:ellipsis !important; }
-    .app-header .brand small { font-size:clamp(9px,2.4vw,11px) !important;
-      line-height:1.3 !important; overflow:hidden !important; text-overflow:ellipsis !important; }
-    .app-header #markerStatus { min-width:0 !important; width:100% !important;
-      max-width:100% !important; font-size:clamp(9px,2.5vw,11px) !important;
-      line-height:1.2 !important; padding:7px 6px !important;
-      overflow:hidden !important; text-overflow:ellipsis !important; }
-    /* Latar putih hanya pada halaman belajar, soal dan hasil. */
-    body.imip-study-mode { background:transparent !important; }
-    body.imip-study-mode video { opacity:1 !important; }
-    body.imip-study-mode #arScene, body.imip-study-mode .a-canvas { background:transparent !important; }
-    body.imip-study-mode #imipIotMonitor { display: block !important; }
-    #imipIotMonitor, #touchDock { max-width:calc(100vw - 20px) !important; }
-    @media (max-width:370px) { .app-header { padding:9px 8px !important; gap:5px !important; }
-      .app-header { grid-template-columns:minmax(0,1fr) minmax(0,38%) !important; } }
-  </style>
-
-  <!-- V44: navbar HP dan latar kamera tetap transparan -->
-  <style id="imip-mobile-camera-v43">
-    html, body {
-      background: transparent !important;
-      overflow-x: hidden !important;
-    }
-    body.imip-study-mode, body:not(.imip-study-mode),
-    #arScene, #arScene .a-canvas, #arScene canvas,
-    .mindar-container {
-      background: transparent !important;
-      background-color: transparent !important;
-    }
-    /* MindAR tetap memakai video kamera, juga ketika modul belajar terbuka. */
-    body video, #arScene video, .mindar-container video {
-      opacity: 1 !important;
-      visibility: visible !important;
-      display: block !important;
-      object-fit: cover !important;
-    }
-    /* Kamera ditampilkan di belakang kanvas transparan A-Frame. */
-    #arScene { z-index: 0 !important; }
-    #arScene canvas, #arScene .a-canvas { z-index: 1 !important; }
-
-    /* Navbar tidak boleh melebar keluar layar HP. */
-    header.app-header {
-      position: fixed !important;
-      inset: 0 0 auto 0 !important;
-      width: 100% !important;
-      max-width: 100% !important;
-      min-width: 0 !important;
-      height: auto !important;
-      transform: none !important;
-      box-sizing: border-box !important;
-      display: grid !important;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 42%) !important;
-      align-items: center !important;
-      column-gap: 8px !important;
-      padding: 12px max(10px, env(safe-area-inset-right)) 12px max(10px, env(safe-area-inset-left)) !important;
-      overflow: hidden !important;
-      z-index: 10010 !important;
-    }
-    header.app-header .brand {
-      display: block !important;
-      width: 100% !important;
-      min-width: 0 !important;
-      max-width: 100% !important;
-      margin: 0 !important;
-      overflow: hidden !important;
-      transform: none !important;
-    }
-    header.app-header .brand strong {
-      font-size: clamp(14px, 3.8vw, 18px) !important;
-    }
-    header.app-header .brand small {
-      font-size: clamp(9px, 2.45vw, 11px) !important;
-    }
-    header.app-header #markerStatus {
-      position: static !important;
-      display: block !important;
-      justify-self: stretch !important;
-      width: 100% !important;
-      max-width: 100% !important;
-      min-width: 0 !important;
-      margin: 0 !important;
-      padding: 8px 6px !important;
-      transform: none !important;
-      white-space: nowrap !important;
-      text-overflow: ellipsis !important;
-      overflow: hidden !important;
-      font-size: clamp(9px, 2.45vw, 11px) !important;
-      line-height: 1.25 !important;
-      box-sizing: border-box !important;
-      text-align: center !important;
-    }
-    @media (max-width: 375px) {
-      header.app-header {
-        grid-template-columns: minmax(0, 1fr) minmax(0, 39%) !important;
-        column-gap: 5px !important;
-        padding-left: 8px !important;
-        padding-right: 8px !important;
-      }
-    }
-  </style>
-
-  <!-- V44: IoT dapat dibuka tanpa menutupi papan AR -->
-  <style id="imip-iot-panel-v44">
-    #imipIotToggle {
-      position:fixed; right:12px; top:94px; z-index:10030;
-      border:1px solid rgba(255,255,255,.55); border-radius:999px;
-      padding:9px 15px; background:#285440; color:white;
-      font:600 12px/1.2 Arial,sans-serif; cursor:pointer;
-      box-shadow:0 3px 12px rgba(0,0,0,.18);
-    }
-    #imipIotMonitor {
-      z-index:10025 !important; right:10px !important;
-      top:140px !important; max-height:46dvh !important;
-      max-width:min(310px,calc(100vw - 20px)) !important;
-      overflow-y:auto !important;
-    }
-    body.imip-iot-collapsed #imipIotMonitor {
-      display:none !important; visibility:hidden !important;
-    }
-    @media(max-width:360px) {
-      #imipIotToggle {right:8px;top:90px;padding:8px 12px;}
-    }
-  </style>
 </head>
 
 <body>
 
-  <!-- ======================================
-       SCENE UTAMA
-  ====================================== -->
+<!-- ========================================
+     SCENE AR UTAMA
+======================================== -->
 
-  <a-scene
-    id="arScene"
-    embedded
+<a-scene
+  id="arScene"
+  embedded
+  mindar-image="
+    imageTargetSrc: ./targets.mind;
+    autoStart: true;
+    filterMinCF: 0.001;
+    filterBeta: 0.05;
+    warmupTolerance: 5;
+    missTolerance: 10
+  "
+  color-space="sRGB"
+  renderer="
+    colorManagement: true;
+    alpha: true
+  "
+  vr-mode-ui="enabled: false"
+  device-orientation-permission-ui="enabled: false"
+>
 
-    mindar-image="
-      imageTargetSrc: ./targets.mind;
-      autoStart: true;
-      filterMinCF: 0.001;
-      filterBeta: 0.05;
-      warmupTolerance: 5;
-      missTolerance: 10;
-    "
+  <a-camera
+    position="0 0 0"
+    look-controls="enabled: false"
+    cursor="fuse: false; rayOrigin: mouse"
+    raycaster="objects: .clickable; far: 10000"
+  ></a-camera>
 
-    color-space="sRGB"
-
-    renderer="
-      colorManagement: true;
-      alpha: true
-    "
-
-    vr-mode-ui="enabled: false"
-    device-orientation-permission-ui="enabled: false"
+  <a-entity
+    id="imipTarget"
+    mindar-image-target="targetIndex: 0"
   >
 
-    <!-- KAMERA -->
+    <!-- PENCAHAYAAN -->
 
-    <a-camera
-      position="0 0 0"
-      look-controls="enabled: false"
-      cursor="fuse: false; rayOrigin: mouse"
-      raycaster="objects: .clickable; far: 10000"
-    ></a-camera>
+    <a-light
+      type="ambient"
+      intensity="0.82"
+      color="#FFFFFF"
+    ></a-light>
 
-    <!-- TARGET LOGO IMIP -->
+    <a-light
+      type="point"
+      position="-0.75 0.85 1.3"
+      intensity="0.68"
+      color="#FFFFFF"
+      distance="3"
+    ></a-light>
+
+    <!-- WELCOME -->
 
     <a-entity
-      id="imipTarget"
-      mindar-image-target="targetIndex: 0"
+      id="welcome3d"
+      position="0 0 0.10"
+      visible="true"
     >
 
-      <!-- PENCAHAYAAN -->
-
-      <a-light
-        type="ambient"
-        intensity="0.82"
-        color="#FFFFFF"
-      ></a-light>
-
-      <a-light
-        type="point"
-        position="-0.75 0.85 1.3"
-        intensity="0.68"
-        color="#FFFFFF"
-        distance="3"
-      ></a-light>
-
-      <!-- ====================================
-           WELCOME
-      ==================================== -->
-
       <a-entity
-        id="welcome3d"
-        position="0 0 0.10"
-        visible="true"
+        id="welcomeFloat"
+        imip-welcome-3d
       >
 
         <a-entity
-          id="welcomeFloat"
-          imip-welcome-3d
+          id="startButton3d"
+          position="0 -0.48 0.12"
+          animation__pulse="
+            property: scale;
+            from: 1 1 1;
+            to: 1.055 1.055 1.055;
+            dir: alternate;
+            dur: 850;
+            loop: true;
+            easing: easeInOutSine
+          "
         >
-
-          <a-entity
-            id="startButton3d"
-            position="0 -0.48 0.12"
-
-            animation__pulse="
-              property: scale;
-              from: 1 1 1;
-              to: 1.055 1.055 1.055;
-              dir: alternate;
-              dur: 850;
-              loop: true;
-              easing: easeInOutSine
-            "
-          >
-
-            <a-plane
-              id="start3dHit"
-              class="clickable"
-              data-action="start"
-
-              position="0 0.005 0.20"
-              width="1.00"
-              height="0.27"
-
-              material="
-                shader: flat;
-                opacity: 0;
-                transparent: true;
-                depthWrite: false;
-                side: double
-              "
-            ></a-plane>
-
-          </a-entity>
-        </a-entity>
-      </a-entity>
-
-      <!-- ====================================
-           MENU UTAMA
-      ==================================== -->
-
-      <a-entity
-        id="menu3d"
-        position="0 0 0.10"
-        visible="false"
-      >
-
-        <a-entity
-          id="menuFloat"
-          imip-menu-3d
-        >
-
-          <a-text
-            id="menuTitleFallback"
-            value="IMIP QUIZ"
-            position="0 0.475 0.185"
-            align="center"
-            width="1.02"
-            color="#058901"
-          ></a-text>
-
-          <a-text
-            value="PILIH MODUL"
-            position="0 0.315 0.179"
-            align="center"
-            width="0.84"
-            color="#058901"
-          ></a-text>
-
-          <!-- BELAJAR ALAT INDUSTRI -->
-
-          <a-entity
-            id="cardLearnPP"
-            position="-0.267 0.081 0"
-          >
-
-            <a-text
-              value="BELAJAR&#10;ALAT INDUSTRI&#10;DALAM KAWASAN IMIP"
-              position="0 0.012 0.219"
-
-              align="center"
-              anchor="center"
-              baseline="center"
-
-              width="0.52"
-              color="#045B12"
-            ></a-text>
-
-            <a-plane
-              class="clickable"
-              data-action="learn-pp"
-
-              width="0.515"
-              height="0.246"
-              position="0 0 0.270"
-
-              material="
-                shader: flat;
-                transparent: true;
-                opacity: 0;
-                depthWrite: false;
-                side: double
-              "
-            ></a-plane>
-          </a-entity>
-
-          <!-- BELAJAR K3 -->
-
-          <a-entity
-            id="cardLearnK3"
-            position="0.267 0.081 0"
-          >
-
-            <a-text
-              value="BELAJAR&#10;KESELAMATAN&#10;KERJA (K3)"
-              position="0 0.012 0.219"
-
-              align="center"
-              anchor="center"
-              baseline="center"
-
-              width="0.52"
-              color="#045B12"
-            ></a-text>
-
-            <a-plane
-              class="clickable"
-              data-action="learn-k3"
-
-              width="0.515"
-              height="0.246"
-              position="0 0 0.270"
-
-              material="
-                shader: flat;
-                transparent: true;
-                opacity: 0;
-                depthWrite: false;
-                side: double
-              "
-            ></a-plane>
-          </a-entity>
-
-          <!-- KUIS ALAT INDUSTRI -->
-
-          <a-entity
-            id="cardQuizPP"
-            position="-0.267 -0.185 0"
-          >
-
-            <a-text
-              value="LATIHAN SOAL&#10;ALAT INDUSTRI&#10;DALAM KAWASAN IMIP"
-              position="0 0.012 0.219"
-
-              align="center"
-              anchor="center"
-              baseline="center"
-
-              width="0.52"
-              color="#045B12"
-            ></a-text>
-
-            <a-plane
-              class="clickable"
-              data-action="quiz-pp"
-
-              width="0.515"
-              height="0.246"
-              position="0 0 0.270"
-
-              material="
-                shader: flat;
-                transparent: true;
-                opacity: 0;
-                depthWrite: false;
-                side: double
-              "
-            ></a-plane>
-          </a-entity>
-
-          <!-- KUIS K3 -->
-
-          <a-entity
-            id="cardQuizK3"
-            position="0.267 -0.185 0"
-          >
-
-            <a-text
-              value="LATIHAN SOAL&#10;KESELAMATAN&#10;KERJA (K3)"
-              position="0 0.012 0.219"
-
-              align="center"
-              anchor="center"
-              baseline="center"
-
-              width="0.52"
-              color="#045B12"
-            ></a-text>
-
-            <a-plane
-              class="clickable"
-              data-action="quiz-k3"
-
-              width="0.515"
-              height="0.246"
-              position="0 0 0.270"
-
-              material="
-                shader: flat;
-                transparent: true;
-                opacity: 0;
-                depthWrite: false;
-                side: double
-              "
-            ></a-plane>
-          </a-entity>
-
-          <a-text
-            value="SENTUH KARTU UNTUK MEMULAI"
-            position="0 -0.412 0.154"
-            align="center"
-            width="0.84"
-            color="#226432"
-          ></a-text>
-
-        </a-entity>
-      </a-entity>
-
-      <!-- ====================================
-           CONTENT BAWAAN APP.JS
-      ==================================== -->
-
-      <a-entity
-        id="content3d"
-        position="0 0 0.10"
-        visible="false"
-      >
-
-        <a-entity
-          id="contentFloat"
-          imip-content-3d
-        >
-
-          <a-text
-            id="worldMode"
-            value="BELAJAR"
-            position="-0.50 0.833 0.246"
-            anchor="left"
-            align="left"
-            baseline="top"
-            width="1.00"
-            wrap-count="29"
-            color="#FFEAB8"
-          ></a-text>
-
-          <a-text
-            id="worldTitle"
-            value="Judul"
-            position="-0.50 0.728 0.247"
-            anchor="left"
-            align="left"
-            baseline="top"
-            width="1.03"
-            wrap-count="26"
-            color="#FFFFFF"
-          ></a-text>
-
-          <a-text
-            id="worldBody"
-            value="Isi akan muncul di sini."
-            position="-0.49 0.498 0.246"
-            anchor="left"
-            align="left"
-            baseline="top"
-            width="1.04"
-            wrap-count="31"
-            line-height="1.20"
-            color="#184C2B"
-          ></a-text>
-
-          <a-entity
-            id="worldChoices"
-            visible="false"
-          >
-
-            <a-plane
-              id="option0"
-              class="clickable"
-              data-action="answer-0"
-              position="0 -0.115 0.244"
-              width="1.025"
-              height="0.140"
-              color="#EBF8DC"
-            ></a-plane>
-
-            <a-text
-              id="optionText0"
-              value="A"
-              position="-0.49 -0.115 0.269"
-              anchor="left"
-              align="left"
-              baseline="center"
-              width="0.98"
-              wrap-count="29"
-              color="#075B1A"
-            ></a-text>
-
-            <a-plane
-              id="option1"
-              class="clickable"
-              data-action="answer-1"
-              position="0 -0.317 0.244"
-              width="1.025"
-              height="0.140"
-              color="#EBF8DC"
-            ></a-plane>
-
-            <a-text
-              id="optionText1"
-              value="B"
-              position="-0.49 -0.317 0.269"
-              anchor="left"
-              align="left"
-              baseline="center"
-              width="0.98"
-              wrap-count="29"
-              color="#075B1A"
-            ></a-text>
-
-            <a-plane
-              id="option2"
-              class="clickable"
-              data-action="answer-2"
-              position="0 -0.519 0.244"
-              width="1.025"
-              height="0.140"
-              color="#EBF8DC"
-            ></a-plane>
-
-            <a-text
-              id="optionText2"
-              value="C"
-              position="-0.49 -0.519 0.269"
-              anchor="left"
-              align="left"
-              baseline="center"
-              width="0.98"
-              wrap-count="29"
-              color="#075B1A"
-            ></a-text>
-
-          </a-entity>
-
-          <a-text
-            id="worldHint"
-            value=""
-            position="0 -0.674 0.247"
-            anchor="center"
-            align="center"
-            baseline="center"
-            width="1.08"
-            wrap-count="38"
-            color="#43724A"
-          ></a-text>
-
-          <a-entity
-            id="homeGroup"
-            position="-0.283 -0.827 0"
-          >
-
-            <a-plane
-              class="clickable"
-              data-action="home"
-              position="0 0 0.245"
-              width="0.53"
-              height="0.158"
-              color="#E6F7DE"
-            ></a-plane>
-
-            <a-text
-              value="MENU"
-              position="0 -0.016 0.270"
-              align="center"
-              width="0.43"
-              color="#075B1A"
-            ></a-text>
-          </a-entity>
-
-          <a-entity
-            id="nextGroup"
-            position="0.283 -0.827 0"
-          >
-
-            <a-plane
-              class="clickable"
-              data-action="next"
-              position="0 0 0.245"
-              width="0.53"
-              height="0.158"
-              color="#FD9802"
-            ></a-plane>
-
-            <a-text
-              id="nextText"
-              value="LANJUT"
-              position="0 -0.016 0.270"
-              align="center"
-              width="0.43"
-              color="#FFFFFF"
-            ></a-text>
-          </a-entity>
-
-        </a-entity>
-      </a-entity>
-
-      <!-- ====================================
-           BELAJAR K3
-           PAPAN TRANSPARAN
-      ==================================== -->
-
-      <a-entity
-        id="k3Learn3d"
-        position="0 0 0.14"
-        visible="false"
-      >
-
-        <a-entity id="k3BoardFloat">
-
-          <!-- BACKGROUND TRANSPARAN -->
 
           <a-plane
-            position="0 0 0.027"
-            width="1.47"
-            height="1.37"
-
+            id="start3dHit"
+            class="clickable"
+            data-action="start"
+            position="0 0.005 0.20"
+            width="1.00"
+            height="0.27"
             material="
               shader: flat;
-              color: #FFFFFF;
+              opacity: 0;
               transparent: true;
-              opacity: 1;
-              side: double;
-              depthWrite: false
+              depthWrite: false;
+              side: double
             "
           ></a-plane>
 
-          <a-plane
-            position="0 0 0.028"
-            width="1.51"
-            height="1.41"
+        </a-entity>
+      </a-entity>
+    </a-entity>
 
+    <!-- =====================================
+         MENU UTAMA
+    ===================================== -->
+
+    <a-entity
+      id="menu3d"
+      position="0 0 0.10"
+      visible="false"
+    >
+
+      <a-entity
+        id="menuFloat"
+        imip-menu-3d
+      >
+
+        <a-text
+          id="menuTitleFallback"
+          value="IMIP QUIZ"
+          position="0 0.475 0.185"
+          align="center"
+          width="1.02"
+          color="#058901"
+        ></a-text>
+
+        <a-text
+          value="PILIH MODUL"
+          position="0 0.315 0.179"
+          align="center"
+          width="0.84"
+          color="#058901"
+        ></a-text>
+
+        <!-- BELAJAR ALAT -->
+
+        <a-entity
+          id="cardLearnPP"
+          position="-0.267 0.081 0"
+        >
+
+          <a-text
+            value="BELAJAR&#10;ALAT INDUSTRI&#10;DALAM KAWASAN IMIP"
+            position="0 0.012 0.219"
+            align="center"
+            anchor="center"
+            baseline="center"
+            width="0.52"
+            color="#045B12"
+          ></a-text>
+
+          <a-plane
+            class="clickable"
+            data-action="learn-pp"
+            width="0.515"
+            height="0.246"
+            position="0 0 0.270"
             material="
               shader: flat;
-              color: #2F7950;
               transparent: true;
               opacity: 0;
-              side: double;
-              depthWrite: false
-            "
-          ></a-plane>
-
-          <!-- HEADER -->
-
-          <a-box
-            position="0 0.548 0.061"
-            width="1.42"
-            height="0.17"
-            depth="0.036"
-            color="#285440"
-          ></a-box>
-
-          <a-text
-            value="BELAJAR KESELAMATAN KERJA"
-            position="0 0.528 0.091"
-            align="center"
-            width="1.26"
-            color="#FFFFFF"
-          ></a-text>
-
-          <!-- COUNTER -->
-
-          <a-text
-            id="k3Counter"
-            value="1 / 8"
-            position="0 0.410 0.068"
-            align="center"
-            width="0.61"
-            color="#285440"
-          ></a-text>
-
-          <!-- AREA MODEL -->
-
-          <a-plane
-            position="-0.35 0.000 0.050"
-            width="0.65"
-            height="0.69"
-
-            material="
-              shader: flat;
-              color: #FFFFFF;
-              transparent: true;
-              opacity: 1;
+              depthWrite: false;
               side: double
             "
           ></a-plane>
+        </a-entity>
 
-          <a-plane
-            position="-0.35 -0.286 0.074"
-            width="0.53"
-            height="0.030"
-            color="#86D101"
-          ></a-plane>
+        <!-- BELAJAR K3 -->
 
-          <!-- MODEL GLB DIPERKECIL -->
-
-          <a-entity
-            id="k3Model3d"
-            k3-apd-model="type: helmet"
-            position="-0.35 0.02 0.105"
-            scale="0.94 0.94 0.94"
-          ></a-entity>
+        <a-entity
+          id="cardLearnK3"
+          position="0.267 0.081 0"
+        >
 
           <a-text
-            value="OBJEK BERPUTAR OTOMATIS"
-            position="-0.35 -0.374 0.08"
+            value="BELAJAR&#10;KESELAMATAN&#10;KERJA (K3)"
+            position="0 0.012 0.219"
             align="center"
-            width="0.58"
-            color="#43774B"
+            anchor="center"
+            baseline="center"
+            width="0.52"
+            color="#045B12"
           ></a-text>
 
-          <!-- AREA PENJELASAN -->
-
           <a-plane
-            position="0.37 0.005 0.054"
-            width="0.66"
-            height="0.70"
-
+            class="clickable"
+            data-action="learn-k3"
+            width="0.515"
+            height="0.246"
+            position="0 0 0.270"
             material="
               shader: flat;
-              color: #FFFFFF;
               transparent: true;
-              opacity: 1;
+              opacity: 0;
+              depthWrite: false;
               side: double
             "
           ></a-plane>
+        </a-entity>
+
+        <!-- KUIS ALAT -->
+
+        <a-entity
+          id="cardQuizPP"
+          position="-0.267 -0.185 0"
+        >
+
+          <a-text
+            value="LATIHAN SOAL&#10;ALAT INDUSTRI&#10;DALAM KAWASAN IMIP"
+            position="0 0.012 0.219"
+            align="center"
+            anchor="center"
+            baseline="center"
+            width="0.52"
+            color="#045B12"
+          ></a-text>
 
           <a-plane
-            position="0.067 0.005 0.065"
-            width="0.013"
-            height="0.62"
-            color="#86D101"
+            class="clickable"
+            data-action="quiz-pp"
+            width="0.515"
+            height="0.246"
+            position="0 0 0.270"
+            material="
+              shader: flat;
+              transparent: true;
+              opacity: 0;
+              depthWrite: false;
+              side: double
+            "
+          ></a-plane>
+        </a-entity>
+
+        <!-- KUIS K3 -->
+
+        <a-entity
+          id="cardQuizK3"
+          position="0.267 -0.185 0"
+        >
+
+          <a-text
+            value="LATIHAN SOAL&#10;KESELAMATAN&#10;KERJA (K3)"
+            position="0 0.012 0.219"
+            align="center"
+            anchor="center"
+            baseline="center"
+            width="0.52"
+            color="#045B12"
+          ></a-text>
+
+          <a-plane
+            class="clickable"
+            data-action="quiz-k3"
+            width="0.515"
+            height="0.246"
+            position="0 0 0.270"
+            material="
+              shader: flat;
+              transparent: true;
+              opacity: 0;
+              depthWrite: false;
+              side: double
+            "
+          ></a-plane>
+        </a-entity>
+
+        <a-text
+          value="SENTUH KARTU UNTUK MEMULAI"
+          position="0 -0.412 0.154"
+          align="center"
+          width="0.84"
+          color="#226432"
+        ></a-text>
+
+      </a-entity>
+    </a-entity>
+
+    <!-- =====================================
+         CONTENT BAWAAN APP.JS
+    ===================================== -->
+
+    <a-entity
+      id="content3d"
+      position="0 0 0.10"
+      visible="false"
+    >
+
+      <a-entity
+        id="contentFloat"
+        imip-content-3d
+      >
+
+        <a-text
+          id="worldMode"
+          value="BELAJAR"
+          position="-0.50 0.833 0.246"
+          anchor="left"
+          align="left"
+          baseline="top"
+          width="1.00"
+          wrap-count="29"
+          color="#FFEAB8"
+        ></a-text>
+
+        <a-text
+          id="worldTitle"
+          value="Judul"
+          position="-0.50 0.728 0.247"
+          anchor="left"
+          align="left"
+          baseline="top"
+          width="1.03"
+          wrap-count="26"
+          color="#FFFFFF"
+        ></a-text>
+
+        <a-text
+          id="worldBody"
+          value="Isi akan muncul di sini."
+          position="-0.49 0.498 0.246"
+          anchor="left"
+          align="left"
+          baseline="top"
+          width="1.04"
+          wrap-count="31"
+          line-height="1.20"
+          color="#184C2B"
+        ></a-text>
+
+        <a-entity
+          id="worldChoices"
+          visible="false"
+        >
+
+          <a-plane
+            id="option0"
+            class="clickable"
+            data-action="answer-0"
+            position="0 -0.115 0.244"
+            width="1.025"
+            height="0.140"
+            color="#EBF8DC"
           ></a-plane>
 
           <a-text
-            id="k3ItemTitle"
-            value="HELM KESELAMATAN"
-            position="0.09 0.284 0.082"
-
-            align="left"
+            id="optionText0"
+            value="A"
+            position="-0.49 -0.115 0.269"
             anchor="left"
-            baseline="top"
-
-            width="0.56"
-            wrap-count="18"
-            color="#285440"
+            align="left"
+            baseline="center"
+            width="0.98"
+            wrap-count="29"
+            color="#075B1A"
           ></a-text>
+
+          <a-plane
+            id="option1"
+            class="clickable"
+            data-action="answer-1"
+            position="0 -0.317 0.244"
+            width="1.025"
+            height="0.140"
+            color="#EBF8DC"
+          ></a-plane>
 
           <a-text
-            id="k3ItemDescription"
-            value="Penjelasan APD akan muncul di sini."
-            position="0.09 0.128 0.082"
-
-            align="left"
+            id="optionText1"
+            value="B"
+            position="-0.49 -0.317 0.269"
             anchor="left"
-            baseline="top"
-
-            width="0.57"
-            wrap-count="23"
-            color="#184C2B"
+            align="left"
+            baseline="center"
+            width="0.98"
+            wrap-count="29"
+            color="#075B1A"
           ></a-text>
+
+          <a-plane
+            id="option2"
+            class="clickable"
+            data-action="answer-2"
+            position="0 -0.519 0.244"
+            width="1.025"
+            height="0.140"
+            color="#EBF8DC"
+          ></a-plane>
 
           <a-text
-            id="k3ItemCheck"
-            value="Periksa kondisi APD."
-            position="0.09 -0.197 0.082"
-
-            align="left"
+            id="optionText2"
+            value="C"
+            position="-0.49 -0.519 0.269"
             anchor="left"
-            baseline="top"
-
-            width="0.57"
-            wrap-count="25"
-            color="#A85C00"
+            align="left"
+            baseline="center"
+            width="0.98"
+            wrap-count="29"
+            color="#075B1A"
           ></a-text>
 
-          <!-- =================================
-               SEBELUM - MENU - SESUDAH
-          ================================= -->
+        </a-entity>
 
-          <!-- SEBELUM -->
+        <a-text
+          id="worldHint"
+          value=""
+          position="0 -0.674 0.247"
+          anchor="center"
+          align="center"
+          baseline="center"
+          width="1.08"
+          wrap-count="38"
+          color="#43724A"
+        ></a-text>
 
-          <a-entity
-            id="k3PrevGroup"
-            visible="false"
-          >
+        <a-entity
+          id="homeGroup"
+          position="-0.283 -0.827 0"
+        >
 
-            <a-box
-              class="clickable"
-              data-action="k3-prev"
-
-              position="-0.465 -0.540 0.106"
-              width="0.455"
-              height="0.210"
-              depth="0.040"
-
-              color="#E8F6DF"
-              material="roughness: 0.35"
-            ></a-box>
-
-            <a-text
-              value="SEBELUM"
-              position="-0.465 -0.540 0.145"
-
-              align="center"
-              anchor="center"
-              baseline="center"
-
-              width="0.63"
-              wrap-count="12"
-              color="#166127"
-            ></a-text>
-
-          </a-entity>
-
-          <!-- MENU -->
-
-          <a-box
+          <a-plane
             class="clickable"
             data-action="home"
-
-            position="0 -0.540 0.106"
-            width="0.455"
-            height="0.210"
-            depth="0.040"
-
-            color="#86D101"
-            material="roughness: 0.35"
-          ></a-box>
+            position="0 0 0.245"
+            width="0.53"
+            height="0.158"
+            color="#E6F7DE"
+          ></a-plane>
 
           <a-text
             value="MENU"
-            position="0 -0.540 0.145"
-
+            position="0 -0.016 0.270"
             align="center"
-            anchor="center"
-            baseline="center"
-
-            width="0.63"
-            color="#164B20"
+            width="0.43"
+            color="#075B1A"
           ></a-text>
+        </a-entity>
 
-          <!-- SESUDAH -->
+        <a-entity
+          id="nextGroup"
+          position="0.283 -0.827 0"
+        >
+
+          <a-plane
+            class="clickable"
+            data-action="next"
+            position="0 0 0.245"
+            width="0.53"
+            height="0.158"
+            color="#FD9802"
+          ></a-plane>
+
+          <a-text
+            id="nextText"
+            value="LANJUT"
+            position="0 -0.016 0.270"
+            align="center"
+            width="0.43"
+            color="#FFFFFF"
+          ></a-text>
+        </a-entity>
+
+      </a-entity>
+    </a-entity>
+
+    <!-- =====================================
+         BELAJAR K3
+         PAPAN PUTIH
+    ===================================== -->
+
+    <a-entity
+      id="k3Learn3d"
+      position="0 0 0.14"
+      visible="false"
+    >
+
+      <a-entity id="k3BoardFloat">
+
+        <!-- LATAR PAPAN -->
+
+        <a-plane
+          position="0 0 0.027"
+          width="1.47"
+          height="1.37"
+          material="
+            shader: flat;
+            color: #FFFFFF;
+            transparent: false;
+            side: double
+          "
+        ></a-plane>
+
+        <a-plane
+          position="0 0 0.026"
+          width="1.51"
+          height="1.41"
+          material="
+            shader: flat;
+            color: #2F7950;
+            transparent: true;
+            opacity: 0.12;
+            side: double;
+            depthWrite: false
+          "
+        ></a-plane>
+
+        <!-- HEADER -->
+
+        <a-box
+          position="0 0.548 0.061"
+          width="1.42"
+          height="0.17"
+          depth="0.036"
+          color="#285440"
+        ></a-box>
+
+        <a-text
+          value="BELAJAR KESELAMATAN KERJA"
+          position="0 0.528 0.091"
+          align="center"
+          width="1.26"
+          color="#FFFFFF"
+        ></a-text>
+
+        <!-- COUNTER -->
+
+        <a-text
+          id="k3Counter"
+          value="1 / 8"
+          position="0 0.410 0.068"
+          align="center"
+          width="0.61"
+          color="#285440"
+        ></a-text>
+
+        <!-- AREA MODEL -->
+
+        <a-plane
+          position="-0.35 0 0.050"
+          width="0.65"
+          height="0.69"
+          material="
+            shader: flat;
+            color: #FFFFFF;
+            transparent: false;
+            side: double
+          "
+        ></a-plane>
+
+        <a-plane
+          position="-0.35 -0.286 0.074"
+          width="0.53"
+          height="0.030"
+          color="#86D101"
+        ></a-plane>
+
+        <a-entity
+          id="k3Model3d"
+          k3-apd-model="type: helmet"
+          position="-0.35 0.02 0.105"
+          scale="0.94 0.94 0.94"
+        ></a-entity>
+
+        <a-text
+          value="OBJEK BERPUTAR OTOMATIS"
+          position="-0.35 -0.374 0.08"
+          align="center"
+          width="0.58"
+          color="#43774B"
+        ></a-text>
+
+        <!-- PENJELASAN -->
+
+        <a-plane
+          position="0.37 0.005 0.054"
+          width="0.66"
+          height="0.70"
+          material="
+            shader: flat;
+            color: #FFFFFF;
+            transparent: false;
+            side: double
+          "
+        ></a-plane>
+
+        <a-plane
+          position="0.067 0.005 0.065"
+          width="0.013"
+          height="0.62"
+          color="#86D101"
+        ></a-plane>
+
+        <a-text
+          id="k3ItemTitle"
+          value="HELM KESELAMATAN"
+          position="0.09 0.284 0.082"
+          align="left"
+          anchor="left"
+          baseline="top"
+          width="0.56"
+          wrap-count="18"
+          color="#285440"
+        ></a-text>
+
+        <a-text
+          id="k3ItemDescription"
+          value="Penjelasan APD akan muncul di sini."
+          position="0.09 0.128 0.082"
+          align="left"
+          anchor="left"
+          baseline="top"
+          width="0.57"
+          wrap-count="23"
+          color="#184C2B"
+        ></a-text>
+
+        <a-text
+          id="k3ItemCheck"
+          value="Periksa kondisi APD."
+          position="0.09 -0.197 0.082"
+          align="left"
+          anchor="left"
+          baseline="top"
+          width="0.57"
+          wrap-count="25"
+          color="#A85C00"
+        ></a-text>
+
+        <!-- TOMBOL SEBELUM -->
+
+        <a-entity
+          id="k3PrevGroup"
+          visible="false"
+        >
 
           <a-box
             class="clickable"
-            data-action="next"
-
-            position="0.465 -0.540 0.106"
+            data-action="k3-prev"
+            position="-0.465 -0.540 0.106"
             width="0.455"
             height="0.210"
             depth="0.040"
-
-            color="#FD9802"
-            material="roughness: 0.35"
+            color="#E8F6DF"
           ></a-box>
 
           <a-text
-            id="k3NextLabel"
-            value="SESUDAH"
-            position="0.465 -0.540 0.145"
-
+            value="SEBELUM"
+            position="-0.465 -0.540 0.145"
             align="center"
             anchor="center"
             baseline="center"
-
-            width="0.63"
+            width="0.54"
             wrap-count="12"
-            color="#FFFFFF"
+            color="#166127"
           ></a-text>
-
         </a-entity>
+
+        <!-- TOMBOL MENU -->
+
+        <a-box
+          class="clickable"
+          data-action="home"
+          position="0 -0.540 0.106"
+          width="0.455"
+          height="0.210"
+          depth="0.040"
+          color="#86D101"
+        ></a-box>
+
+        <a-text
+          value="MENU"
+          position="0 -0.540 0.145"
+          align="center"
+          anchor="center"
+          baseline="center"
+          width="0.54"
+          color="#164B20"
+        ></a-text>
+
+        <!-- TOMBOL LANJUT -->
+
+        <a-box
+          class="clickable"
+          data-action="next"
+          position="0.465 -0.540 0.106"
+          width="0.455"
+          height="0.210"
+          depth="0.040"
+          color="#FD9802"
+        ></a-box>
+
+        <a-text
+          id="k3NextLabel"
+          value="SESUDAH"
+          position="0.465 -0.540 0.145"
+          align="center"
+          anchor="center"
+          baseline="center"
+          width="0.54"
+          wrap-count="12"
+          color="#FFFFFF"
+        ></a-text>
+
       </a-entity>
-
     </a-entity>
-  </a-scene>
 
-  <!-- ======================================
-       NAVBAR ATAS
-  ====================================== -->
+  </a-entity>
+</a-scene>
 
-  <header class="app-header">
+<!-- ========================================
+     NAVBAR
+======================================== -->
 
-    <div class="brand">
-      <strong>IMIP QUIZ</strong>
+<header class="app-header">
+  <div class="brand">
+    <strong>IMIP QUIZ</strong>
+    <small>PEMBELAJARAN &amp; LATIHAN HRD</small>
+  </div>
 
-      <small>
-        PEMBELAJARAN &amp; LATIHAN HRD
-      </small>
+  <span
+    class="status"
+    id="markerStatus"
+    aria-live="polite"
+  >
+    Menyiapkan kamera...
+  </span>
+</header>
+
+<!-- TOMBOL IOT -->
+
+<button
+  id="imipIotToggle"
+  type="button"
+  aria-controls="imipIotMonitor"
+  aria-expanded="false"
+>
+  IoT · BUKA MONITOR
+</button>
+
+<!-- PANEL SENTUH -->
+
+<section
+  id="touchDock"
+  class="touch-dock collapsed"
+  aria-label="Kontrol IMIP QUIZ"
+  hidden
+>
+  <div class="dock-header">
+    <div>
+      <small>KONTROL SENTUH</small>
+      <strong id="dockTitle">Menu IMIP QUIZ</strong>
     </div>
 
-    <span
-      class="status"
-      id="markerStatus"
-      aria-live="polite"
+    <button
+      id="toggleDock"
+      type="button"
+      aria-label="Buka atau tutup panel"
     >
-      Menyiapkan kamera...
-    </span>
+      +
+    </button>
+  </div>
 
-  </header>
+  <div class="dock-content">
+    <p id="dockDescription">
+      Pilih modul pembelajaran atau latihan.
+    </p>
 
-  <button id="imipIotToggle" type="button" aria-controls="imipIotMonitor"
-    aria-expanded="false">IoT · BUKA MONITOR</button>
+    <div
+      id="touchActions"
+      class="touch-actions"
+    ></div>
 
-  <!-- PANEL SENTUH CADANGAN -->
+    <p class="note">
+      Simulasi akademik; bukan SOP resmi PT IRNC.
+    </p>
+  </div>
+</section>
 
-  <section
-    id="touchDock"
-    class="touch-dock collapsed"
-    aria-label="Kontrol IMIP QUIZ"
-    hidden
-  >
+<button
+  id="startBackup"
+  type="button"
+  class="start-backup"
+  hidden
+>
+  <span aria-hidden="true">▶</span>
+  MULAI QUIZ
+</button>
 
-    <div class="dock-header">
+<!-- LOGIKA UTAMA -->
+<script src="app.js?v=46"></script>
 
-      <div>
-        <small>KONTROL SENTUH</small>
-        <strong id="dockTitle">
-          Menu IMIP QUIZ
-        </strong>
-      </div>
+<!-- MQTT -->
+<script src="https://unpkg.com/mqtt@5.15.1/dist/mqtt.min.js"></script>
+<script src="iot-mqtt.js?v=46"></script>
 
-      <button
-        id="toggleDock"
-        type="button"
-        aria-label="Buka atau tutup panel"
-      >
-        +
-      </button>
+<!-- ========================================
+     RESPONSIVE PAPAN DAN HASIL
+======================================== -->
 
-    </div>
+<script>
+(() => {
+  "use strict";
 
-    <div class="dock-content">
+  if (window.IMIPResponsiveV46) return;
+  window.IMIPResponsiveV46 = true;
 
-      <p id="dockDescription">
-        Pilih modul pembelajaran atau latihan.
-      </p>
+  const $ = id => document.getElementById(id);
+  const THREE = window.AFRAME?.THREE;
 
-      <div
-        id="touchActions"
-        class="touch-actions"
-      ></div>
+  if (!THREE) return;
 
-      <p class="note">
-        Simulasi akademik; bukan SOP resmi PT IRNC.
-      </p>
+  const SPECS = [
+    {id:"k3Learn3d", w:1.53, h:1.44},
+    {id:"imipAlatBoard", w:1.53, h:1.44},
+    {id:"imipQuiz3d", w:1.55, h:1.91},
+    {id:"content3d", w:1.20, h:1.92}
+  ];
 
-    </div>
-  </section>
+  const scaleStates = new WeakMap();
 
-  <!-- TOMBOL MULAI CADANGAN -->
+  function isVisible(el) {
+    if (!el || !el.isConnected) return false;
 
-  <button
-    id="startBackup"
-    type="button"
-    class="start-backup"
-    hidden
-  >
-    <span aria-hidden="true">▶</span>
-    MULAI QUIZ
-  </button>
-
-  <!-- LOGIKA AR -->
-
-  <script src="app.js?v=44"></script>
-
-  <!-- MQTT CONVEYOR -->
-
-  <script src="https://unpkg.com/mqtt@5.15.1/dist/mqtt.min.js"></script>
-  <script src="iot-mqtt.js?v=44"></script>
-
-  <!-- =======================================================
-       V41 - KONSISTENSI UKURAN DAN KARTU PUTIH
-       Mengganti script skala paksa V36; jangan dijalankan ganda.
-  ======================================================== -->
-  <script id="imip-responsive-v43">
-  (() => {
-    'use strict';
-    if (window.IMIPResponsiveV44) return;
-    window.IMIPResponsiveV44 = true;
-    const $ = id => document.getElementById(id);
-    const THREE = window.AFRAME && AFRAME.THREE;
-    if (!THREE) return;
-    const SPECS = [
-      {id:'k3Learn3d',w:1.53,h:1.44},
-      {id:'imipAlatBoard',w:1.53,h:1.44},
-      {id:'imipQuiz3d',w:1.55,h:1.91},
-      {id:'content3d',w:1.20,h:1.92}
-    ];
-    const scaleStates = new WeakMap();
-    function isVisible(el) {
-      if (!el || !el.isConnected) return false;
-      for(let node=el;node;node=node.parentElement){
-        if(node.getAttribute?.('visible') === false || node.getAttribute?.('visible') === 'false') return false;
-        if(node.object3D?.visible === false) return false;
-        if(node.id==='arScene') break;
+    for (let node=el; node; node=node.parentElement) {
+      if (
+        node.getAttribute?.("visible") === false ||
+        node.getAttribute?.("visible") === "false" ||
+        node.object3D?.visible === false
+      ) {
+        return false;
       }
-      return true;
+
+      if (node.id === "arScene") break;
     }
-    function updateUI(){
-      const screen = typeof state !== 'undefined' && state ? state.screen : '';
-      const study = ['learn','quiz','result','alat3d','quiz3d'].includes(screen) ||
-        SPECS.some(spec=>isVisible($(spec.id)));
-      document.body.classList.toggle('imip-study-mode',study);
-      const monitor=$('imipIotMonitor');
-      if(monitor) monitor.style.display='';
-      // Model 3D is nested in question group, which must be completely hidden in results.
-      const result=$('imipResultGroup'),board=$('imipQuiz3d');
-      if(isVisible(result)&&isVisible(board)){
-        const question=$('imipQuestionGroup');
-        if(question){question.setAttribute('visible',false);question.object3D.visible=false;}
-        ['imipQuizAPDGroup','imipQuizAlatGroup','imipQuizObjectName'].forEach(id=>{
-          const el=$(id);if(el){el.setAttribute('visible',false);el.object3D.visible=false;}
-        });
+
+    return true;
+  }
+
+  function updateUI() {
+    const screen =
+      typeof state !== "undefined" && state
+        ? state.screen
+        : "";
+
+    const study =
+      ["learn","quiz","result","alat3d","quiz3d"]
+        .includes(screen) ||
+      SPECS.some(spec=>isVisible($(spec.id)));
+
+    document.body.classList.toggle(
+      "imip-study-mode",
+      study
+    );
+
+    // Model 3D tidak muncul di halaman hasil.
+    const result = $("imipResultGroup");
+    const board = $("imipQuiz3d");
+
+    if (isVisible(result) && isVisible(board)) {
+      const question = $("imipQuestionGroup");
+
+      if (question) {
+        question.setAttribute("visible",false);
+        question.object3D.visible=false;
       }
-    }
-    function projected(el,w,h,camera,W,H){
-      let loX=Infinity,hiX=-Infinity,loY=Infinity,hiY=-Infinity;
-      for(const x of [-w/2,w/2])for(const y of [-h/2,h/2]){
-        const v=new THREE.Vector3(x,y,0).applyMatrix4(el.object3D.matrixWorld).project(camera);
-        if(!Number.isFinite(v.x)||!Number.isFinite(v.y)||v.z < -1||v.z > 1)return null;
-        loX=Math.min(loX,v.x);hiX=Math.max(hiX,v.x);
-        loY=Math.min(loY,v.y);hiY=Math.max(hiY,v.y);
-      }
-      return {w:(hiX-loX)*W/2,h:(hiY-loY)*H/2};
-    }
-    function fit(spec,camera,W,H){
-      const el=$(spec.id);if(!isVisible(el))return;
-      let st=scaleStates.get(el);
-      if(!st){st={base:el.object3D.scale.clone(),factor:1};scaleStates.set(el,st);}
-      const b=projected(el,spec.w,spec.h,camera,W,H);
-      if(!b||b.w<=0||b.h<=0)return;
-      // Compute from the current scale and allow return to baseline as marker recedes.
-      const allowed=Math.min(1,st.factor*(W*.90/b.w),(st.factor)*(H*.72/b.h));
-      const next=Math.max(.13,allowed);
-      if(Math.abs(next-st.factor)>.002){
-        st.factor += (next-st.factor)*.22;
-        el.object3D.scale.copy(st.base).multiplyScalar(st.factor);
-        el.object3D.updateWorldMatrix(true,true);
-      }
-    }
-    let last=0;
-    function tick(time){
-      if(time-last>90){
-        last=time;updateUI();
-        const scene=$('arScene'),camera=scene?.camera;
-        if(scene?.canvas&&camera){
-          const W=scene.canvas.clientWidth||window.innerWidth;
-          const H=scene.canvas.clientHeight||window.innerHeight;
-          scene.object3D.updateMatrixWorld(true);camera.updateMatrixWorld(true);
-          SPECS.forEach(spec=>fit(spec,camera,W,H));
+
+      [
+        "imipQuizAPDGroup",
+        "imipQuizAlatGroup",
+        "imipQuizObjectName"
+      ].forEach(id => {
+        const el = $(id);
+
+        if (el) {
+          el.setAttribute("visible",false);
+          el.object3D.visible=false;
         }
-      }
-      requestAnimationFrame(tick);
+      });
     }
-    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',()=>requestAnimationFrame(tick),{once:true});
-    else requestAnimationFrame(tick);
-  })();
-  </script>
+  }
 
+  function projected(el,w,h,camera,W,H) {
+    let loX=Infinity,hiX=-Infinity;
+    let loY=Infinity,hiY=-Infinity;
 
-  <script id="imip-iot-visibility-v44">
-  (() => {
-    const toggle = document.getElementById('imipIotToggle');
-    const body = document.body;
-    if (!toggle) return;
-    let opened = false;
-    const refresh = () => {
-      const panel = document.getElementById('imipIotMonitor');
-      // Layanan MQTT tetap bekerja bahkan ketika panel dilipat.
-      body.classList.toggle('imip-iot-collapsed', !opened);
-      toggle.setAttribute('aria-expanded', String(opened));
-      toggle.textContent = opened ? 'IoT · TUTUP MONITOR' : 'IoT · BUKA MONITOR';
-      toggle.hidden = false;
-      if (panel && opened) {
-        panel.hidden = false;
-        panel.style.visibility = 'visible';
-        panel.style.removeProperty('display');
+    for (const x of [-w/2,w/2]) {
+      for (const y of [-h/2,h/2]) {
+        const v=new THREE.Vector3(x,y,0)
+          .applyMatrix4(el.object3D.matrixWorld)
+          .project(camera);
+
+        if (
+          !Number.isFinite(v.x) ||
+          !Number.isFinite(v.y) ||
+          v.z < -1 || v.z > 1
+        ) {
+          return null;
+        }
+
+        loX=Math.min(loX,v.x);
+        hiX=Math.max(hiX,v.x);
+        loY=Math.min(loY,v.y);
+        hiY=Math.max(hiY,v.y);
       }
+    }
+
+    return {
+      w:(hiX-loX)*W/2,
+      h:(hiY-loY)*H/2
     };
-    toggle.addEventListener('click', () => {opened = !opened; refresh();});
+  }
+
+  function fit(spec,camera,W,H) {
+    const el=$(spec.id);
+    if (!isVisible(el)) return;
+
+    let st=scaleStates.get(el);
+
+    if (!st) {
+      st={
+        base:el.object3D.scale.clone(),
+        factor:1
+      };
+      scaleStates.set(el,st);
+    }
+
+    const b=projected(
+      el,spec.w,spec.h,camera,W,H
+    );
+
+    if (!b || b.w<=0 || b.h<=0) return;
+
+    const allowed=Math.min(
+      1,
+      st.factor*(W*.90/b.w),
+      st.factor*(H*.72/b.h)
+    );
+
+    const next=Math.max(.13,allowed);
+
+    if (Math.abs(next-st.factor)>.002) {
+      st.factor+=(next-st.factor)*.22;
+
+      el.object3D.scale
+        .copy(st.base)
+        .multiplyScalar(st.factor);
+
+      el.object3D.updateWorldMatrix(true,true);
+    }
+  }
+
+  let last=0;
+
+  function tick(time) {
+    if (time-last>90) {
+      last=time;
+      updateUI();
+
+      const scene=$("arScene");
+      const camera=scene?.camera;
+
+      if (scene?.canvas && camera) {
+        const W=scene.canvas.clientWidth ||
+          window.innerWidth;
+
+        const H=scene.canvas.clientHeight ||
+          window.innerHeight;
+
+        scene.object3D.updateMatrixWorld(true);
+        camera.updateMatrixWorld(true);
+
+        SPECS.forEach(spec =>
+          fit(spec,camera,W,H)
+        );
+      }
+    }
+
+    requestAnimationFrame(tick);
+  }
+
+  if (document.readyState==="loading") {
+    document.addEventListener(
+      "DOMContentLoaded",
+      ()=>requestAnimationFrame(tick),
+      {once:true}
+    );
+  } else {
+    requestAnimationFrame(tick);
+  }
+})();
+</script>
+
+<!-- ========================================
+     TOMBOL MONITOR IOT
+======================================== -->
+
+<script>
+(() => {
+  const toggle=document.getElementById(
+    "imipIotToggle"
+  );
+
+  if (!toggle) return;
+
+  let opened=false;
+
+  function refresh() {
+    const panel=document.getElementById(
+      "imipIotMonitor"
+    );
+
+    document.body.classList.toggle(
+      "imip-iot-collapsed",
+      !opened
+    );
+
+    toggle.setAttribute(
+      "aria-expanded",
+      String(opened)
+    );
+
+    toggle.textContent=opened
+      ? "IoT · TUTUP MONITOR"
+      : "IoT · BUKA MONITOR";
+
+    if (panel && opened) {
+      panel.hidden=false;
+      panel.style.visibility="visible";
+      panel.style.removeProperty("display");
+    }
+  }
+
+  toggle.addEventListener("click",()=>{
+    opened=!opened;
     refresh();
-    // Panel dibuat secara asinkron oleh iot-mqtt.js.
-    // Tidak mengganti HTML, topik MQTT, atau logika telemetrinya.
-  })();
-  </script>
+  });
+
+  refresh();
+})();
+</script>
+
 </body>
 </html>
